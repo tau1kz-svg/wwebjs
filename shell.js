@@ -1,10 +1,10 @@
 /**
- * ==== wwebjs-shell ====
- * Used for quickly testing library features
- * 
- * Running `npm run shell` will start WhatsApp Web with headless=false
- * and then drop you into Node REPL with `client` in its context. 
- */
+* ==== wwebjs-shell ====
+* Используется для быстрого тестирования функций библиотеки
+* 
+* Запуск `npm run shell` запустит WhatsApp Web с headless=false
+* а затем перенесет вас в Node REPL с `client` в контексте. 
+*/
 
 const repl = require('repl');
 
@@ -15,12 +15,12 @@ const client = new Client({
     authStrategy: new LocalAuth()
 });
 
-console.log('Initializing...');
+console.log('Инициализация...');
 
 client.initialize();
 
 client.on('qr', () => {
-    console.log('Please scan the QR code on the browser.');
+    console.log('Пожалуйста, отсканируйте QR-код в браузере.');
 });
 
 client.on('authenticated', (session) => {

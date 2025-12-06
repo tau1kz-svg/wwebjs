@@ -9,249 +9,249 @@ declare namespace WAWebJS {
     export class Client extends EventEmitter {
         constructor(options: ClientOptions)
 
-        /** Current connection information */
+        /** Текущая информация о подключении */
         public info: ClientInfo
 
-        /** Puppeteer page running WhatsApp Web */
+        /** Страница Puppeteer, запускающая WhatsApp Web */
         pupPage?: puppeteer.Page
 
-        /** Puppeteer browser running WhatsApp Web */
+        /** Браузер Puppeteer, запускающий WhatsApp Web */
         pupBrowser?: puppeteer.Browser
 
-        /** Client interactivity interface */
+        /** Интерфейс взаимодействия клиента */
         interface?: InterfaceController
 
-        /**Accepts an invitation to join a group */
+        /** Принимает приглашение присоединиться к группе */
         acceptInvite(inviteCode: string): Promise<string>
 
-        /** Accepts a channel admin invitation and promotes the current user to a channel admin */
+        /** Принимает приглашение стать админом канала и повышает текущего пользователя до администратора канала */
         acceptChannelAdminInvite(channelId: string): Promise<boolean>
 
-        /** Revokes a channel admin invitation sent to a user by a channel owner */
+        /** Отзывает приглашение администратора канала, отправленное владельцем канала */
         revokeChannelAdminInvite(channelId: string, userId: string): Promise<boolean>
 
-        /** Demotes a channel admin to a regular subscriber (can be used also for self-demotion) */
+        /** Понижает администратора канала до обычного подписчика (может использоваться и для самопонижения) */
         demoteChannelAdmin(channelId: string, userId: string): Promise<boolean>
 
-        /** Accepts a private invitation to join a group (v4 invite) */
+        /** Принимает приватное приглашение присоединиться к группе (v4 invite) */
         acceptGroupV4Invite: (inviteV4: InviteV4Data) => Promise<{status: number}>
 
-        /**Returns an object with information about the invite code's group */
+        /** Возвращает объект с информацией о группе по коду приглашения */
         getInviteInfo(inviteCode: string): Promise<object>
 
-        /** Enables and returns the archive state of the Chat */
+        /** Архивирует чат и возвращает его новое состояние архивации */
         archiveChat(chatId: string): Promise<boolean>
 
-        /** Pins the Chat and returns its new Pin state */
+        /** Закрепляет чат и возвращает его новое состояние закрепления */
         pinChat(chatId: string): Promise<boolean>
 
-        /** Unpins the Chat and returns its new Pin state */
+        /** Открепляет чат и возвращает его новое состояние закрепления */
         unpinChat(chatId: string): Promise<boolean>
 
-        /** Creates a new group */
+        /** Создаёт новую группу */
         createGroup(title: string, participants?: string | Contact | Contact[] | string[], options?: CreateGroupOptions): Promise<CreateGroupResult|string>
 
-        /** Creates a new channel */
+        /** Создаёт новый канал */
         createChannel(title: string, options?: CreateChannelOptions): Promise<CreateChannelResult | string>
 
-        /** Deletes the channel you created */
+        /** Удаляет созданный вами канал */
         deleteChannel(channelId: string): Promise<boolean>;
 
-        /** Subscribe to channel */
+        /** Подписаться на канал */
         subscribeToChannel(channelId: string): Promise<boolean>
 
-        /** Unsubscribe from channel */
+        /** Отписаться от канала */
         unsubscribeFromChannel(channelId: string, options?: UnsubscribeOptions): Promise<boolean>
 
         /**
-         * Searches for channels based on search criteria, there are some notes:
-         * 1. The method finds only channels you are not subscribed to currently
-         * 2. If you have never been subscribed to a found channel
-         * or you have unsubscribed from it with {@link UnsubscribeOptions.deleteLocalModels} set to 'true',
-         * the lastMessage property of a found channel will be 'null'
+         * Ищет каналы на основе критериев поиска. Примечания:
+         * 1. Метод находит только каналы, на которые вы в данный момент не подписаны
+         * 2. Если вы никогда не были подписаны на найденный канал
+         * или вы отписались от него с {@link UnsubscribeOptions.deleteLocalModels} = 'true',
+         * свойство lastMessage найденного канала будет 'null'
          */
         searchChannels(searchOptions: SearchChannelsOptions): Promise<Array<Channel> | []>
 
-        /** Closes the client */
+        /** Закрывает клиент */
         destroy(): Promise<void>
 
-        /** Logs out the client, closing the current session */
+        /** Выходит из клиента, закрывая текущую сессию */
         logout(): Promise<void>
 
-        /** Get all blocked contacts by host account */
+        /** Получает все заблокированные контакты аккаунта */
         getBlockedContacts(): Promise<Contact[]>
 
-        /** Gets chat or channel instance by ID */
+        /** Получает экземпляр чата или канала по ID */
         getChatById(chatId: string): Promise<Chat>
 
-        /** Gets a {@link Channel} instance by invite code */
+        /** Получает экземпляр {@link Channel} по коду приглашения */
         getChannelByInviteCode(inviteCode: string): Promise<Channel>
 
-        /** Get all current chat instances */
+        /** Получает все текущие экземпляры чатов */
         getChats(): Promise<Chat[]>
 
-        /** Gets all cached {@link Channel} instances */
+        /** Получает все кэшированные экземпляры {@link Channel} */
         getChannels(): Promise<Channel[]>
 
-        /** Get contact instance by ID */
+        /** Получает экземпляр контакта по ID */
         getContactById(contactId: string): Promise<Contact>
 
-        /** Get message by ID */
+        /** Получает сообщение по ID */
         getMessageById(messageId: string): Promise<Message>
 
-        /** Gets instances of all pinned messages in a chat */
+        /** Получает экземпляры всех закреплённых сообщений в чате */
         getPinnedMessages(chatId: string): Promise<[Message]|[]>
 
-        /** Get all current contact instances */
+        /** Получает все текущие экземпляры контактов */
         getContacts(): Promise<Contact[]>
         
-        /** Get the country code of a WhatsApp ID. (154185968@c.us) => (1) */
+        /** Получает код страны по WhatsApp ID. (154185968@c.us) => (1) */
         getCountryCode(number: string): Promise<string>
 
-        /** Get the formatted number of a WhatsApp ID. (12345678901@c.us) => (+1 (234) 5678-901) */
+        /** Получает форматированный номер по WhatsApp ID. (12345678901@c.us) => (+1 (234) 5678-901) */
         getFormattedNumber(number: string): Promise<string>
 
-        /** Get all current Labels  */
+        /** Получает все текущие метки (Labels) */
         getLabels(): Promise<Label[]>
         
-        /** Get all current Broadcasts  */
+        /** Получает все текущие рассылки (Broadcasts) */
         getBroadcasts(): Promise<Broadcast[]>
         
-        /** Change labels in chats  */
+        /** Изменяет метки в чатах */
         addOrRemoveLabels(labelIds: Array<number|string>, chatIds: Array<string>): Promise<void>
 
-        /** Get Label instance by ID */
+        /** Получает экземпляр метки по ID */
         getLabelById(labelId: string): Promise<Label>
 
-        /** Get all Labels assigned to a Chat */
+        /** Получает все метки, назначенные чату */
         getChatLabels(chatId: string): Promise<Label[]>
 
-        /** Get all Chats for a specific Label */
+        /** Получает все чаты для определённой метки */
         getChatsByLabelId(labelId: string): Promise<Chat[]>
 
-        /** Returns the contact ID's profile picture URL, if privacy settings allow it */
+        /** Возвращает URL аватарки контакта, если настройки приватности это позволяют */
         getProfilePicUrl(contactId: string): Promise<string>
 
-        /** Gets the Contact's common groups with you. Returns empty array if you don't have any common group. */
+        /** Получает общие группы контакта с вами. Возвращает пустой массив, если общих групп нет. */
         getCommonGroups(contactId: string): Promise<ChatId[]>
 
-        /** Gets the current connection state for the client */
+        /** Получает текущее состояние подключения клиента */
         getState(): Promise<WAState>
 
-        /** Returns the version of WhatsApp Web currently being run */
+        /** Возвращает версию WhatsApp Web, которая в данный момент используется */
         getWWebVersion(): Promise<string>
 
-        /** Sets up events and requirements, kicks off authentication request */
+        /** Настраивает события и требования, запускает запрос аутентификации */
         initialize(): Promise<void>
 
-        /** Check if a given ID is registered in whatsapp */
+        /** Проверяет, зарегистрирован ли указанный ID в WhatsApp */
         isRegisteredUser(contactId: string): Promise<boolean>
 
-        /** Get the registered WhatsApp ID for a number. Returns null if the number is not registered on WhatsApp. */
+        /** Получает зарегистрированный WhatsApp ID для номера. Возвращает null, если номер не зарегистрирован в WhatsApp. */
         getNumberId(number: string): Promise<ContactId | null>
 
         /**
-         * Mutes this chat forever, unless a date is specified
-         * @param chatId ID of the chat that will be muted
-         * @param unmuteDate Date when the chat will be unmuted, leave as is to mute forever
+         * Заглушает этот чат навсегда, если не указана дата
+         * @param chatId ID чата, который будет заглушен
+         * @param unmuteDate Дата, когда чат будет разблокирован; оставьте пустым, чтобы заглушить навсегда
          */
         muteChat(chatId: string, unmuteDate?: Date): Promise<{ isMuted: boolean, muteExpiration: number }>
 
         /**
-         * Request authentication via pairing code instead of QR code
-         * @param phoneNumber - Phone number in international, symbol-free format (e.g. 12025550108 for US, 551155501234 for Brazil)
-         * @param showNotification - Show notification to pair on phone number. Defaults to `true`
-         * @param intervalMs - The interval in milliseconds on how frequent to generate pairing code (WhatsApp default to 3 minutes). Defaults to `180000`
-         * @returns {Promise<string>} - Returns a pairing code in format "ABCDEFGH"
+         * Запросить аутентификацию с помощью кода сопряжения вместо QR-кода
+         * @param phoneNumber - Номер телефона в международном формате без символов (например, 12025550108 для США, 551155501234 для Бразилии)
+         * @param showNotification - Показывать уведомление для сопряжения на телефоне. По умолчанию `true`
+         * @param intervalMs - Интервал в миллисекундах, через который генерируется код сопряжения (по умолчанию 3 минуты). По умолчанию `180000`
+         * @returns {Promise<string>} - Возвращает код сопряжения в формате "ABCDEFGH"
          */
         requestPairingCode(phoneNumber: string, showNotification?: boolean, intervalMs?: number): Promise<string>
 
-        /** Force reset of connection state for the client */
+        /** Принудительно сбрасывает состояние подключения клиента */
         resetState(): Promise<void>
 
-        /** Send a message to a specific chatId */
+        /** Отправляет сообщение в указанный чат (по chatId) */
         sendMessage(chatId: string, content: MessageContent, options?: MessageSendOptions): Promise<Message>
 
-        /** Sends a channel admin invitation to a user, allowing them to become an admin of the channel */
+        /** Отправляет приглашение пользователю стать администратором канала */
         sendChannelAdminInvite(chatId: string, channelId: string, options?: { comment?: string }): Promise<boolean>
         
-        /** Searches for messages */
+        /** Поиск сообщений */
         searchMessages(query: string, options?: { chatId?: string, page?: number, limit?: number }): Promise<Message[]>
 
-        /** Marks the client as online */
+        /** Отмечает клиента как онлайн */
         sendPresenceAvailable(): Promise<void>
 
-        /** Marks the client as offline */
+        /** Отмечает клиента как офлайн */
         sendPresenceUnavailable(): Promise<void>
 
-        /** Mark as seen for the Chat */
+        /** Отметить как просмотренное в чате */
         sendSeen(chatId: string): Promise<boolean>
 
-        /** Mark the Chat as unread */
+        /** Отметить чат как непрочитанный */
         markChatUnread(chatId: string): Promise<void>
 
         /** 
-         * Sets the current user's status message
-         * @param status New status message
+         * Устанавливает сообщение статуса текущего пользователя
+         * @param status Новый текст статуса
          */
         setStatus(status: string): Promise<void>
 
         /** 
-         * Sets the current user's display name
-         * @param displayName New display name
+         * Устанавливает отображаемое имя текущего пользователя
+         * @param displayName Новое отображаемое имя
          */
         setDisplayName(displayName: string): Promise<boolean>
         
         /**
-         * Changes the autoload Audio
-         * @param flag true/false on or off
+         * Изменяет автозагрузку аудиофайлов
+         * @param flag true/false вкл/выкл
          */
         setAutoDownloadAudio(flag: boolean): Promise<void>
         /**
          * Changes the autoload Documents
-         * @param flag true/false on or off
+         * @param flag true/false вкл/выкл
          */
         setAutoDownloadDocuments(flag: boolean): Promise<void>
         /**
          * Changes the autoload Photos
-         * @param flag true/false on or off
+         * @param flag true/false вкл/выкл
          */
         setAutoDownloadPhotos(flag: boolean): Promise<void>
         /**
-         * Changes the autoload Videos
-         * @param flag true/false on or off
+         * Изменяет автозагрузку видеозаписей
+         * @param flag true/false вкл/выкл
          */
         setAutoDownloadVideos(flag: boolean): Promise<void>
 
         /**
-         * Changing the background synchronization setting.
-         * NOTE: this action will take effect after you restart the client.
-         * @param flag true/false on or off
+         * Изменение настройки фоновой синхронизации.
+         * ПРИМЕЧАНИЕ: это действие вступит в силу после перезапуска клиента.
+         * @param flag true/false вкл/выкл
          */
         setBackgroundSync(flag: boolean): Promise<void>
 
         /**
-         * Get user device count by ID
-         * Each WaWeb Connection counts as one device, and the phone (if exists) counts as one
-         * So for a non-enterprise user with one WaWeb connection it should return "2"
+         * Получает количество устройств пользователя по ID
+         * Каждое подключение WaWeb считается одним устройством, а телефон (если есть) считается одним
+         * Таким образом, для обычного пользователя с одним подключением WaWeb должно возвращать "2"
          * @param {string} contactId
          */
         getContactDeviceCount(userId: string): Promise<number>
         
-        /** Sync history conversation of the Chat */
+        /** Синхронизирует историю переписки чата */
         syncHistory(chatId: string): Promise<boolean>
 
-        /** Save new contact to user's addressbook or edit the existing one */
+        /** Сохранить новый контакт в телефонной книге пользователя или отредактировать существующий */
         saveOrEditAddressbookContact(phoneNumber: string, firstName: string, lastName: string, syncToAddressbook?: boolean): Promise<void>
 
         /**
-         * Add or edit a customer note
+         * Добавить или отредактировать заметку клиента
          * @see https://faq.whatsapp.com/1433099287594476
          */
         addOrEditCustomerNote(userId: string, note: string): Promise<void>
 
         /**
-         * Get a customer note
+         * Получить заметку клиента
          * @see https://faq.whatsapp.com/1433099287594476
          */
         getCustomerNote(userId: string): Promise<{
@@ -263,59 +263,59 @@ declare namespace WAWebJS {
             type: string;
         }>
 
-        /** Deletes the contact from user's addressbook */
+        /** Удаляет контакт из адресной книги пользователя */
         deleteAddressbookContact(honeNumber: string): Promise<void>
 
-        /** Get Contact lid and phone */
+        /** Получить Contact lid и телефон */
         getContactLidAndPhone(userIds: string[]): Promise<{ lid: string; pn: string }[]>
         
-        /** Changes and returns the archive state of the Chat */
+        /** Изменяет и возвращает состояние архивации чата */
         unarchiveChat(chatId: string): Promise<boolean>
 
-        /** Unmutes the Chat */
+        /** Включает звук в чате */
         unmuteChat(chatId: string): Promise<{ isMuted: boolean, muteExpiration: number }>
 
-        /** Sets the current user's profile picture */
+        /** Устанавливает аватарку текущего пользователя */
         setProfilePicture(media: MessageMedia): Promise<boolean>
 
-        /** Deletes the current user's profile picture */
+        /** Удаляет аватарку текущего пользователя */
         deleteProfilePicture(): Promise<boolean>
 
-        /** Generates a WhatsApp call link (video call or voice call) */
+        /** Генерирует ссылку на звонок в WhatsApp (видео или голосовой) */
         createCallLink(startTime: Date, callType: string): Promise<string>
 
         /**
-         * Sends a response to the scheduled event message, indicating whether a user is going to attend the event or not
-         * @param response The response code to the event message. Valid values are: `0` for NONE response (removes a previous response) | `1` for GOING | `2` for NOT GOING | `3` for MAYBE going
-         * @param eventMessageId The event message ID
+         * Отправляет ответ на сообщение о запланированном событии, указывая будет ли пользователь присутствовать на событии или нет
+         * @param response Код ответа на сообщение о событии. Доступные значения: `0` для NONE (удаляет предыдущий ответ) | `1` для GOING | `2` для NOT GOING | `3` для MAYBE
+         * @param eventMessageId ID сообщения события
          */
         sendResponseToScheduledEvent(response: number, eventMessageId: string): Promise<boolean>
 
-        /** Gets an array of membership requests */
+        /** Получает массив запросов на членство */
         getGroupMembershipRequests(groupId: string): Promise<Array<GroupMembershipRequest>>
 
-        /** Approves membership requests if any */
+        /** Одобряет запросы на членство, если таковые имеются */
         approveGroupMembershipRequests(groupId: string, options: MembershipRequestActionOptions): Promise<Array<MembershipRequestActionResult>>;
 
-        /** Rejects membership requests if any */
+        /** Отклоняет запросы на членство, если такие имеются */
         rejectGroupMembershipRequests(groupId: string, options: MembershipRequestActionOptions): Promise<Array<MembershipRequestActionResult>>;
         
         /**
-         * Transfers a channel ownership to another user.
-         * Note: the user you are transferring the channel ownership to must be a channel admin.
+         * Передаёт право собственности на канал другому пользователю.
+         * Примечание: пользователь, которому вы передаёте канал, должен быть администратором канала.
          */
         transferChannelOwnership(channelId: string, newOwnerId: string, options?: TransferChannelOwnershipOptions): Promise<boolean>;
 
-        /** Get Poll Votes */
+        /** Получает голоса опроса */
         getPollVotes(messageId: string): Promise<PollVote[]>
 
-        /** Generic event */
+        /** Общее событие */
         on(event: string, listener: (...args: any) => void): this
 
-        /** Emitted when there has been an error while trying to restore an existing session */
+        /** Генерируется при ошибке при попытке восстановить существующую сессию */
         on(event: 'auth_failure', listener: (message: string) => void): this
 
-        /** Emitted when authentication is successful */
+        /** Генерируется при успешной аутентификации */
         on(event: 'authenticated', listener: (
             /** 
              * Object containing session information, when using LegacySessionAuth. Can be used to restore the session
@@ -324,186 +324,185 @@ declare namespace WAWebJS {
         ) => void): this
 
         /** 
-         * Emitted when the battery percentage for the attached device changes
+         * Генерируется при изменении уровня заряда подключенного устройства
          * @deprecated 
          */
         on(event: 'change_battery', listener: (batteryInfo: BatteryInfo) => void): this
 
-        /** Emitted when the connection state changes */
+        /** Генерируется при изменении состояния подключения */
         on(event: 'change_state', listener: (
-            /** the new connection state */
+            /** новое состояние подключения */
             state: WAState
         ) => void): this
 
-        /** Emitted when the client has been disconnected */
+        /** Генерируется при отключении клиента */
         on(event: 'disconnected', listener: (
-            /** reason that caused the disconnect */
+            /** причина, вызвавшая отключение */
             reason: WAState | "LOGOUT"
         ) => void): this
 
-        /** Emitted when a user joins the chat via invite link or is added by an admin */
+        /** Генерируется, когда пользователь присоединяется к чату через ссылку либо добавляется админом */
         on(event: 'group_join', listener: (
-            /** GroupNotification with more information about the action */
+            /** GroupNotification с более подробной информацией о действии */
             notification: GroupNotification
         ) => void): this
 
-        /** Emitted when a user leaves the chat or is removed by an admin */
+        /** Генерируется, когда пользователь покидает чат или удаляется админом */
         on(event: 'group_leave', listener: (
-            /** GroupNotification with more information about the action */
+            /** GroupNotification с более подробной информацией о действии */
             notification: GroupNotification
         ) => void): this
 
-        /** Emitted when a current user is promoted to an admin or demoted to a regular user */
+        /** Генерируется, когда текущий пользователь повышается до админа или понижается до обычного пользователя */
         on(event: 'group_admin_changed', listener: (
-            /** GroupNotification with more information about the action */
+            /** GroupNotification с более подробной информацией о действии */
             notification: GroupNotification
         ) => void): this
 
         /**
-         * Emitted when some user requested to join the group
+         * Генерируется, когда какой-либо пользователь запросил вступление в группу
          * that has the membership approval mode turned on
          */
         on(event: 'group_membership_request', listener: (
-            /** GroupNotification with more information about the action */
+            /** GroupNotification с более подробной информацией о действии */
             notification: GroupNotification
         ) => void): this
 
-        /** Emitted when group settings are updated, such as subject, description or picture */
+        /** Генерируется при обновлении настроек группы (тема, описание, фото) */
         on(event: 'group_update', listener: (
-            /** GroupNotification with more information about the action */
+            /** GroupNotification с более подробной информацией о действии */
             notification: GroupNotification
         ) => void): this
 
-        /** Emitted when a contact or a group participant changed their phone number. */
+        /** Генерируется, когда контакт или участник группы изменил номер телефона */
         on(event: 'contact_changed', listener: (
-            /** Message with more information about the event. */
+            /** Сообщение с дополнительной информацией о событии. */
             message: Message,
-            /** Old user's id. */
+            /** Старый ID пользователя. */
             oldId : String,
-            /** New user's id. */
+            /** Новый ID пользователя. */
             newId : String,
-            /** Indicates if a contact or a group participant changed their phone number. */
+            /** Указывает, изменил ли контакт или участник группы свой номер телефона. */
             isContact : Boolean
         ) => void): this
 
-        /** Emitted when media has been uploaded for a message sent by the client */
+        /** Генерируется, когда для сообщения клиента было загружено медиа */
         on(event: 'media_uploaded', listener: (
-            /** The message with media that was uploaded */
+            /** Сообщение, для которого было загружено медиа */
             message: Message
         ) => void): this
 
-        /** Emitted when a new message is received */
+        /** Генерируется при получении нового сообщения */
         on(event: 'message', listener: (
-            /** The message that was received */
+            /** Сообщение, которое было получено */
             message: Message
         ) => void): this
 
-        /** Emitted when an ack event occurrs on message type */
+        /** Генерируется при возникновении события ACK для сообщения */
         on(event: 'message_ack', listener: (
-            /** The message that was affected */
+            /** Сообщение, на которое повлияло событие */
             message: Message,
-            /** The new ACK value */
+            /** Новое значение ACK */
             ack: MessageAck
         ) => void): this
         
-        /** Emitted when an edit event occurrs on message type */
+        /** Генерируется при редактировании сообщения */
         on(event: 'message_edit', listener: (
-            /** The message that was affected */
+            /** Сообщение, на которое повлияло событие */
             message: Message,
-            /** New text message */
+            /** Новый текст сообщения */
             newBody: String,
-            /** Prev text message */
+            /** Предыдущий текст сообщения */
             prevBody: String
         ) => void): this
         
-        /** Emitted when a chat unread count changes */
+        /** Генерируется при изменении количества непрочитанных сообщений в чате */
         on(event: 'unread_count', listener: (
-            /** The chat that was affected */
+            /** Чат, на который повлияло изменение */
             chat: Chat
         ) => void): this
 
-        /** Emitted when a new message is created, which may include the current user's own messages */
+        /** Генерируется при создании нового сообщения, включая сообщения текущего пользователя */
         on(event: 'message_create', listener: (
-            /** The message that was created */
+            /** Сообщение, которое было создано */
             message: Message
         ) => void): this
         
-        /** Emitted when a new message ciphertext is received  */
+        /** Генерируется при получении нового зашифрованного сообщения */
         on(event: 'message_ciphertext', listener: (
-            /** The message that was ciphertext */
+            /** Сообщение в зашифрованном виде */
             message: Message
         ) => void): this
 
-        /** Emitted when a message is deleted for everyone in the chat */
+        /** Генерируется, когда сообщение удаляется для всех участников чата */
         on(event: 'message_revoke_everyone', listener: (
-            /** The message that was revoked, in its current state. It will not contain the original message's data */
+            /** Сообщение, которое было отозвано, в его текущем состоянии. Оно не будет содержать данные оригинального сообщения */
             message: Message,
-            /**The message that was revoked, before it was revoked. 
-             * It will contain the message's original data. 
-             * Note that due to the way this data is captured, 
-             * it may be possible that this param will be undefined. */
+            /** Сообщение, которое было отозвано до удаления. 
+             * Оно будет содержать данные оригинального сообщения. 
+             * Обратите внимание: в силу способа захвата данных этот параметр может быть неопределён. */
             revoked_msg?: Message | null
         ) => void): this
 
-        /** Emitted when a message is deleted by the current user */
+        /** Генерируется, когда сообщение удаляется текущим пользователем */
         on(event: 'message_revoke_me', listener: (
-            /** The message that was revoked */
+            /** Сообщение, которое было отозвано */
             message: Message
         ) => void): this
 
-        /** Emitted when a reaction is sent, received, updated or removed */
+        /** Генерируется при отправке, получении, обновлении или удалении реакции */
         on(event: 'message_reaction', listener: (
-            /** The reaction object */
+            /** Объект реакции */
             reaction: Reaction
         ) => void): this
 
-        /** Emitted when a chat is removed */
+        /** Генерируется, когда чат удаляется */
         on(event: 'chat_removed', listener: (
-            /** The chat that was removed */
+            /** Чат, который был удалён */
             chat: Chat
         ) => void): this
 
-        /** Emitted when a chat is archived/unarchived */
+        /** Генерируется при архивировании или разархивировании чата */
         on(event: 'chat_archived', listener: (
-            /** The chat that was archived/unarchived */
+            /** Чат, который был архивирован/разархивирован */
             chat: Chat,
-            /** State the chat is currently in */
+            /** Текущее состояние чата */
             currState: boolean,
-            /** State the chat was previously in */
+            /** Предыдущее состояние чата */
             prevState: boolean
         ) => void): this
 
-        /** Emitted when loading screen is appearing */
+        /** Генерируется при появлении загрузочного экрана */
         on(event: 'loading_screen', listener: (percent: string, message: string) => void): this
 
-        /** Emitted when the QR code is received */
+        /** Генерируется при получении QR-кода */
         on(event: 'qr', listener: (
-            /** qr code string
+            /** qr-код в виде строки
              *  @example ```1@9Q8tWf6bnezr8uVGwVCluyRuBOJ3tIglimzI5dHB0vQW2m4DQ0GMlCGf,f1/vGcW4Z3vBa1eDNl3tOjWqLL5DpYTI84DMVkYnQE8=,ZL7YnK2qdPN8vKo2ESxhOQ==``` */
             qr: string
         ) => void): this
 
-        /** Emitted when the phone number pairing code is received */
+        /** Генерируется при получении кода сопряжения номера телефона */
         on(event: 'code', listener: (
-            /** pairing code string
+            /** Строка кода сопряжения
              *  @example `8W2WZ3TS` */
             code: string
         ) => void): this
 
-        /** Emitted when a call is received */
+        /** Генерируется при получении звонка */
         on(event: 'call', listener: (
-            /** The call that started */
+            /** Звонок, который начался */
             call: Call
         ) => void): this
 
-        /** Emitted when the client has initialized and is ready to receive messages */
+        /** Генерируется, когда клиент инициализирован и готов принимать сообщения */
         on(event: 'ready', listener: () => void): this
 
-        /** Emitted when the RemoteAuth session is saved successfully on the external Database */
+        /** Генерируется при успешном сохранении RemoteAuth-сессии во внешней базе данных */
         on(event: 'remote_session_saved', listener: () => void): this
 
         /**
-         * Emitted when some poll option is selected or deselected,
+         * Генерируется, когда опция опроса выбрана или снята,
          * shows a user's current selected option(s) on the poll
          */
         on(event: 'vote_update', listener: (
@@ -511,26 +510,26 @@ declare namespace WAWebJS {
         ) => void): this
     }
 
-    /** Current connection information */
+    /** Текущая информация о подключении */
     export interface ClientInfo {
         /** 
-         * Current user ID 
-         * @deprecated Use .wid instead 
+         * Текущий ID пользователя 
+         * @deprecated Используйте .wid вместо этого 
          */
         me: ContactId
-        /** Current user ID */
+        /** Текущий ID пользователя */
         wid: ContactId
         /** 
-         * Information about the phone this client is connected to.  Not available in multi-device. 
+         * Информация о телефоне, к которому подключён этот клиент. Недоступна в многоустройственном режиме. 
          * @deprecated 
          */
         phone: ClientInfoPhone
-        /** Platform the phone is running on */
+        /** Платформа, на которой работает телефон */
         platform: string
-        /** Name configured to be shown in push notifications */
+        /** Имя, настроенное для отображения в push-уведомлениях */
         pushname: string
 
-        /** Get current battery percentage and charging status for the attached device */
+        /** Получить текущий процент заряда и состояние зарядки подключённого устройства */
         getBatteryStatus: () => Promise<BatteryInfo>
     }
 
@@ -539,67 +538,67 @@ declare namespace WAWebJS {
      * @deprecated
      */
     export interface ClientInfoPhone {
-        /** WhatsApp Version running on the phone */
+        /** Версия WhatsApp, установленная на телефоне */
         wa_version: string
-        /** OS Version running on the phone (iOS or Android version) */
+        /** Версия ОС, установленная на телефоне (iOS или Android) */
         os_version: string
-        /** Device manufacturer */
+        /** Производитель устройства */
         device_manufacturer: string
-        /** Device model */
+        /** Модель устройства */
         device_model: string
-        /** OS build number */
+        /** Номер сборки ОС */
         os_build_number: string
     }
 
-    /** Options for initializing the whatsapp client */
+    /** Опции для инициализации клиента WhatsApp */
     export interface ClientOptions {
-        /** Timeout for authentication selector in puppeteer
+        /** Таймаут для селектора аутентификации в puppeteer
          * @default 0 */
         authTimeoutMs?: number,
-        /** Puppeteer launch options. View docs here: https://github.com/puppeteer/puppeteer/ */
+        /** Опции запуска Puppeteer. Смотрите документацию: https://github.com/puppeteer/puppeteer/ */
         puppeteer?: puppeteer.PuppeteerNodeLaunchOptions & puppeteer.ConnectOptions
-		/** Determines how to save and restore sessions. Will use LegacySessionAuth if options.session is set. Otherwise, NoAuth will be used. */
+        /** Определяет, как сохранять и восстанавливать сессии. Будет использовать LegacySessionAuth, если options.session установлен. В противном случае будет использован NoAuth. */
         authStrategy?: AuthStrategy,
-        /** The version of WhatsApp Web to use. Use options.webVersionCache to configure how the version is retrieved. */
+        /** Версия WhatsApp Web для использования. Используйте options.webVersionCache для настройки того, как получаетcя версия. */
         webVersion?: string,
-        /**  Determines how to retrieve the WhatsApp Web version specified in options.webVersion. */
+        /** Определяет, как извлекать указанную в options.webVersion версию WhatsApp Web. */
         webVersionCache?: WebCacheOptions,
-        /** How many times should the qrcode be refreshed before giving up
+        /** Сколько раз QR-код должен обновляться перед окончательным прекращением попыток
 		 * @default 0 (disabled) */
 		qrMaxRetries?: number,
         /** 
-         * @deprecated This option should be set directly on the LegacySessionAuth
+         * @deprecated Этот параметр следует задавать непосредственно на LegacySessionAuth
          */
         restartOnAuthFail?: boolean
         /** 
-         * @deprecated Only here for backwards-compatibility. You should move to using LocalAuth, or set the authStrategy to LegacySessionAuth explicitly.  
+         * @deprecated Только для обратной совместимости. Рекомендуется использовать LocalAuth или явно установить authStrategy в LegacySessionAuth.  
          */
         session?: ClientSession
-        /** If another whatsapp web session is detected (another browser), take over the session in the current browser
+        /** Если обнаружена другая сессия WhatsApp Web (в другом браузере), перехватите сессию в текущем браузере
          * @default false */
         takeoverOnConflict?: boolean,
-        /** How much time to wait before taking over the session
+        /** Сколько времени ждать перед перехватом сессии
          * @default 0 */
         takeoverTimeoutMs?: number,
-        /** User agent to use in puppeteer.
+        /** User agent, используемый в puppeteer.
          * @default 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/72.0.3626.109 Safari/537.36' */
         userAgent?: string
-        /** Ffmpeg path to use when formatting videos to webp while sending stickers 
+        /** Путь к ffmpeg, используемый при форматировании видео в webp при отправке стикеров 
          * @default 'ffmpeg' */
         ffmpegPath?: string,
-        /** Sets bypassing of page's Content-Security-Policy 
+        /** Включает обход политики Content-Security-Policy странице
          * @default false */
         bypassCSP?: boolean,
-        /** Sets the device name of a current linked device., i.e.: 'TEST' */
+        /** Устанавливает имя текущего подключенного устройства, например: 'TEST' */
         deviceName?: string,
         /**
-         * Sets the browser name of a current linked device, i.e.: 'Firefox'.
-         * Valid value are: 'Chrome' | 'Firefox' | 'IE' | 'Opera' | 'Safari' | 'Edge'
+         * Устанавливает название браузера для текущего подключённого устройства, например: 'Firefox'.
+         * Допустимые значения: 'Chrome' | 'Firefox' | 'IE' | 'Opera' | 'Safari' | 'Edge'
          */
         browserName?: string,
-        /** Object with proxy autentication requirements @default: undefined */
+        /** Объект с требованиями для прокси-аутентификации @default: undefined */
         proxyAuthentication?: {username: string, password: string} | undefined
-        /** Phone number pairing configuration. Refer the requestPairingCode function of Client. 
+        /** Конфигурация сопряжения по номеру телефона. См. функцию requestPairingCode в Client. 
          * @default
          * {
          *   phoneNumber: "",
@@ -629,7 +628,7 @@ declare namespace WAWebJS {
     export type WebCacheOptions = NoWebCacheOptions | LocalWebCacheOptions | RemoteWebCacheOptions;
 
     /**
-     * Base class which all authentication strategies extend
+     * Базовый класс, от которого наследуются все стратегии аутентификации
      */
     export abstract class AuthStrategy {
         setup: (client: Client) => void;
@@ -648,13 +647,13 @@ declare namespace WAWebJS {
     }
 
     /**
-     * No session restoring functionality
-     * Will need to authenticate via QR code every time
+     * Нет функциональности восстановления сессии
+     * Требуется аутентификация через QR-код при каждом запуске
      */
     export class NoAuth extends AuthStrategy {}
 
     /**
-     * Local directory-based authentication
+     * Локальная аутентификация на основе каталога
      */
     export class LocalAuth extends AuthStrategy {
         public clientId?: string;
@@ -667,7 +666,7 @@ declare namespace WAWebJS {
     }
     
     /**
-     * Remote-based authentication
+     * Удалённая аутентификация
      */
      export class RemoteAuth extends AuthStrategy {
         public clientId?: string;
@@ -682,7 +681,7 @@ declare namespace WAWebJS {
     }
 
     /** 
-     * Remote store interface
+     * Интерфейс удалённого хранилища
      */
     export interface Store {
         sessionExists: (options: { session: string }) => Promise<boolean> | boolean,
@@ -692,8 +691,8 @@ declare namespace WAWebJS {
     }
 
     /**
-     * Legacy session auth strategy
-     * Not compatible with multi-device accounts.
+     * Устаревшая стратегия аутентификации (LegacySessionAuth)
+     * Не совместима с мультиустройственными аккаунтами.
      */
      export class LegacySessionAuth extends AuthStrategy {
         constructor(options?: {
@@ -703,7 +702,7 @@ declare namespace WAWebJS {
     }
 
     /** 
-     * Represents a WhatsApp client session
+     * Представляет сессию клиента WhatsApp
      */
     export interface ClientSession {
         WABrowserId: string,
@@ -716,61 +715,61 @@ declare namespace WAWebJS {
      * @deprecated
      */
     export interface BatteryInfo {
-        /** The current battery percentage */
+        /** Текущий процент заряда */
         battery: number,
-        /** Indicates if the phone is plugged in (true) or not (false) */
+        /** Показывает, подключен ли телефон к зарядному устройству (true) или нет (false) */
         plugged: boolean,
     }
 
-    /** An object that handles options for group creation */
+    /** Объект с опциями для создания группы */
     export interface CreateGroupOptions {
         /**
-         * The number of seconds for the messages to disappear in the group,
-         * won't take an effect if the group is been creating with myself only
+         * Количество секунд до исчезновения сообщений в группе.
+         * Не будет иметь эффекта, если группа создаётся только с вами.
          * @default 0
          */
         messageTimer?: number
         /**
-         * The ID of a parent community group to link the newly created group with,
-         * won't take an effect if the group is been creating with myself only
+         * ID родительской группы сообщества, к которой будет привязана создаваемая группа.
+         * Не будет иметь эффекта, если группа создаётся только с вами.
          */
         parentGroupId?: string
-        /** If true, the inviteV4 will be sent to those participants
-         * who have restricted others from being automatically added to groups,
-         * otherwise the inviteV4 won't be sent
+        /** Если true, inviteV4 будет отправлен тем участникам,
+         * которые ограничили автоматическое добавление других в группы;
+         * в противном случае inviteV4 не будет отправлен
          * @default true
          */
         autoSendInviteV4?: boolean,
         /**
-         * The comment to be added to an inviteV4 (empty string by default)
+         * Комментарий, добавляемый к inviteV4 (по умолчанию пустая строка)
          * @default ''
          */
         comment?: string
-        /** If true, only admins can add members to the group (false by default)
+        /** Если true, только админы могут добавлять участников в группу (по умолчанию false)
          * @default false
          */
         memberAddMode?: boolean,
-        /** If true, group admins will be required to approve anyone who wishes to join the group (false by default)
+        /** Если true, админы группы будут обязаны одобрять любого, кто желает присоединиться к группе (по умолчанию false)
          * @default false
          */
         membershipApprovalMode?: boolean,
-        /** If true, only admins can change group group info (true by default)
+        /** Если true, только админы могут изменять информацию группы (по умолчанию true)
          * @default true
          */
         isRestrict?: boolean,
-        /** If true, only admins can send messages (false by default)
+        /** Если true, только админы могут отправлять сообщения (по умолчанию false)
          * @default false
          */
         isAnnounce?: boolean,
     }
 
-    /** An object that handles the result for createGroup method */
+    /** Объект с результатом выполнения метода createGroup */
     export interface CreateGroupResult {
-        /** A group title */
+        /** Название группы */
         title: string;
-        /** An object that handles the newly created group ID */
+        /** Объект, содержащий ID вновь созданной группы */
         gid: ChatId;
-        /** An object that handles the result value for each added to the group participant */
+        /** Объект, содержащий результат для каждого добавленного в группу участника */
         participants: {
             [participantId: string]: {
                 statusCode: number,
@@ -781,33 +780,33 @@ declare namespace WAWebJS {
         };
     }
 
-    /** An object that handles options for channel creation */
+    /** Объект, содержащий опции для создания канала */
     export interface CreateChannelOptions {
-        /** The channel description */
+        /** Описание канала */
         description?: string,
-        /** The channel profile picture */
+        /** Аватар канала */
         picture?: MessageMedia
     }
 
-    /** An object that handles the result for createGroup method */
+    /** Объект, содержащий результат выполнения метода createChannel */
     export interface CreateChannelResult {
-        /** A channel title */
+        /** Название канала */
         title: string,
-        /** An object that handles the newly created channel ID */
+        /** Объект, содержащий ID созданного канала */
         nid: ChatId,
-        /** The channel invite link, starts with 'https://whatsapp.com/channel/' */
+        /** Ссылка приглашения в канал, начинается с 'https://whatsapp.com/channel/' */
         inviteLink: string,
-        /** The timestamp the channel was created at */
+        /** Метка времени, когда канал был создан */
         createdAtTs: number
     }
 
-    /** Options for unsubscribe from a channel */
+    /** Опции для отписки от канала */
     export interface UnsubscribeOptions {
         /**
-         * If true, after an unsubscription, it will completely remove a channel from the channel collection
-         * making it seem like the current user have never interacted with it.
-         * Otherwise it will only remove a channel from the list of channels the current user is subscribed to
-         * and will set the membership type for that channel to GUEST
+         * Если true, после отписки канал будет полностью удалён из коллекции каналов,
+         * создавая впечатление, что текущий пользователь никогда не взаимодействовал с ним.
+         * В противном случае будет удалён только из списка подписок текущего пользователя,
+         * а тип членства для этого канала будет установлен в GUEST.
          */
         deleteLocalModels?: boolean
     }
@@ -822,47 +821,47 @@ declare namespace WAWebJS {
     }
 
     export interface GroupNotification {
-        /** ContactId for the user that produced the GroupNotification */
+        /** ContactId пользователя, который сгенерировал уведомление группы */
         author: string,
-        /** Extra content */
+        /** Дополнительный контент */
         body: string,
-        /** ID for the Chat that this groupNotification was sent for */
+        /** ID чата, для которого было отправлено уведомление */
         chatId: string,
-        /** ID that represents the groupNotification 
-         *  @todo create a more specific type for the id object */
+        /** ID, представляющий уведомление группы
+         *  @todo создать более специфичный тип для объекта id */
         id: object,
-        /** Contact IDs for the users that were affected by this GroupNotification */
+        /** ID контактов пользователей, на которых повлияло уведомление */
         recipientIds: string[],
-        /** Unix timestamp for when the groupNotification was created */
+        /** Unix-время создания уведомления */
         timestamp: number,
-        /** GroupNotification type */
+        /** Тип уведомления группы */
         type: GroupNotificationTypes,
 
-        /** Returns the Chat this GroupNotification was sent in */
+        /** Возвращает чат, в котором было отправлено уведомление */
         getChat: () => Promise<Chat>,
-        /** Returns the Contact this GroupNotification was produced by */
+        /** Возвращает контакт, который сгенерировал уведомление */
         getContact: () => Promise<Contact>,
-        /** Returns the Contacts affected by this GroupNotification */
+        /** Возвращает контакты, на которых повлияло уведомление */
         getRecipients: () => Promise<Contact[]>,
-        /** Sends a message to the same chat this GroupNotification was produced in */
+        /** Отправляет сообщение в тот же чат, в котором было сгенерировано уведомление */
         reply: (content: MessageContent, options?: MessageSendOptions) => Promise<Message>,
 
     }
     
-    /** whatsapp web url */
+    /** URL WhatsApp Web */
     export const WhatsWebURL: string
 
-    /** default client options */
+    /** Опции клиента по умолчанию */
     export const DefaultOptions: ClientOptions
 
-    /** Chat types */
+    /** Типы чата */
     export enum ChatTypes {
         SOLO = 'solo',
         GROUP = 'group',
         UNKNOWN = 'unknown',
     }
 
-    /** Events that can be emitted by the client */
+    /** События, которые может генерировать клиент */
     export enum Events {
         AUTHENTICATED = 'authenticated',
         AUTHENTICATION_FAILURE = 'auth_failure',
@@ -892,7 +891,7 @@ declare namespace WAWebJS {
         VOTE_UPDATE = 'vote_update',
     }
 
-    /** Group notification types */
+    /** Типы уведомлений группы */
     export enum GroupNotificationTypes {
         ADD = 'add',
         INVITE = 'invite',
@@ -907,7 +906,7 @@ declare namespace WAWebJS {
         RESTRICT = 'restrict',
     }
 
-    /** Message ACK */
+    /** Подтверждения сообщений (ACK) */
     export enum MessageAck {
         ACK_ERROR = -1,
         ACK_PENDING = 0,
@@ -917,7 +916,7 @@ declare namespace WAWebJS {
         ACK_PLAYED = 4,
     }
 
-    /** Message types */
+    /** Типы сообщений */
     export enum MessageTypes {
         TEXT = 'chat',
         AUDIO = 'audio',
@@ -959,14 +958,14 @@ declare namespace WAWebJS {
         SCHEDULED_EVENT_CREATION = 'scheduled_event_creation',
     }
 
-    /** Client status */
+    /** Статусы клиента */
     export enum Status {
         INITIALIZING = 0,
         AUTHENTICATING = 1,
         READY = 3,
     }
 
-    /** WhatsApp state */
+    /** Состояние WhatsApp */
     export enum WAState {
         CONFLICT = 'CONFLICT',
         CONNECTED = 'CONNECTED',
@@ -1001,7 +1000,7 @@ declare namespace WAWebJS {
     }
 
     /**
-     * Represents a Message on WhatsApp
+     * Представляет сообщение на WhatsApp
      * 
      * @example
      * {
@@ -1030,198 +1029,198 @@ declare namespace WAWebJS {
      * }
      */
     export interface Message {
-        /** ACK status for the message */
+        /** Статус ACK для сообщения */
         ack: MessageAck,
-        /** If the message was sent to a group, this field will contain the user that sent the message. */
+        /** Если сообщение было отправлено в группу, это поле будет содержать пользователя, который отправил сообщение. */
         author?: string,
-        /** String that represents from which device type the message was sent */
+        /** Строка, определяющая тип устройства, с которого было отправлено сообщение */
         deviceType: string,
-        /** Message content */
+        /** Содержимое сообщения */
         body: string,
-        /** Indicates if the message was a broadcast */
+        /** Указывает, является ли сообщение рассылкой */
         broadcast: boolean,
-        /** Indicates if the message was a status update */
+        /** Указывает, является ли сообщение обновлением статуса */
         isStatus: boolean,
-        /** Indicates if the message is a Gif */
+        /** Указывает, является ли сообщение GIF */
         isGif: boolean,
-        /** Indicates if the message will disappear after it expires */
+        /** Указывает, исчезнет ли сообщение после истечения срока */
         isEphemeral: boolean,
-        /** ID for the Chat that this message was sent to, except if the message was sent by the current user */
+        /** ID чата, в который было отправлено сообщение (за исключением случаев, когда сообщение отправил текущий пользователь) */
         from: string,
-        /** Indicates if the message was sent by the current user */
+        /** Указывает, было ли сообщение отправлено текущим пользователем */
         fromMe: boolean,
-        /** Indicates if the message has media available for download */
+        /** Показывает, доступно ли для скачивания медиа в сообщении */
         hasMedia: boolean,
-        /** Indicates if the message was sent as a reply to another message */
+        /** Указывает, отправлено ли сообщение как ответ на другое */
         hasQuotedMsg: boolean,
-        /** Indicates whether there are reactions to the message */
+        /** Указывает, есть ли реакции на сообщение */
         hasReaction: boolean,
-        /** Indicates the duration of the message in seconds */
+        /** Длительность сообщения в секундах */
         duration: string,
-        /** ID that represents the message */
+        /** ID, представляющий сообщение */
         id: MessageId,
-        /** Indicates if the message was forwarded */
+        /** Указывает, было ли сообщение переслано */
         isForwarded: boolean,
         /**
-         * Indicates how many times the message was forwarded.
-         * The maximum value is 127.
+         * Показывает, сколько раз сообщение было переслано.
+         * Максимальное значение — 127.
          */
         forwardingScore: number,
-        /** Indicates if the message was starred */
+        /** Указывает, было ли сообщение отмечено как избранное */
         isStarred: boolean,
-        /** Location information contained in the message, if the message is type "location" */
+        /** Информация о местоположении в сообщении, если тип сообщения — "location" */
         location: Location,
-        /** List of vCards contained in the message */
+        /** Список vCard, содержащихся в сообщении */
         vCards: string[],
-        /** Invite v4 info */
+        /** Информация об invite v4 */
         inviteV4?: InviteV4Data,
-        /** MediaKey that represents the sticker 'ID' */
+        /** MediaKey, представляющий ID стикера */
         mediaKey?: string,
-        /** Indicates the mentions in the message body. */
+        /** Упоминания в тексте сообщения */
         mentionedIds: string[],
-        /** Indicates whether there are group mentions in the message body */
+        /** Указывает, есть ли групповые упоминания в тексте сообщения */
         groupMentions: {
             groupSubject: string;
             groupJid: string;
         }[],
-        /** Unix timestamp for when the message was created */
+        /** Unix-время создания сообщения */
         timestamp: number,
         /**
-         * ID for who this message is for.
-         * If the message is sent by the current user, it will be the Chat to which the message is being sent.
-         * If the message is sent by another user, it will be the ID for the current user.
+         * ID получателя сообщения.
+         * Если сообщение отправлено текущим пользователем, это будет ID чата, в который отправляется сообщение.
+         * Если сообщение отправлено другим пользователем, это будет ID текущего пользователя.
          */
         to: string,
-        /** Message type */
+        /** Тип сообщения */
         type: MessageTypes,
-        /** Links included in the message. */
+        /** Ссылки, содержащиеся в сообщении */
         links: Array<{
             link: string,
             isSuspicious: boolean
         }>,
-        /** Order ID */
+        /** ID заказа */
         orderId: string,
-        /** title */
+        /** Заголовок */
         title?: string,
-        /** description*/
+        /** Описание */
         description?: string,
-        /** Business Owner JID */
+        /** JID владельца бизнеса */
         businessOwnerJid?: string,
-        /** Product JID */
+        /** JID продукта */
         productId?: string,
-        /** Last edit time */
+        /** Время последнего редактирования */
         latestEditSenderTimestampMs?: number,
-        /** Last edit message author */
+        /** Автор последнего редактирования */
         latestEditMsgKey?: MessageId,
         /**
-         * Protocol message key.
-         * Can be used to retrieve the ID of an original message that was revoked.
+         * Ключ протокольного сообщения.
+         * Может быть использован для получения ID оригинального сообщения, которое было отозвано.
          */
         protocolMessageKey?: MessageId,
-        /** Message buttons */
+        /** Кнопки сообщения */
         dynamicReplyButtons?: object,
-        /** Selected button ID */
+        /** ID выбранной кнопки */
         selectedButtonId?: string,
-        /** Selected list row ID */
+        /** ID выбранной строки списка */
         selectedRowId?: string,
-        /** Returns message in a raw format */
+        /** Возвращает сообщение в сыром формате */
         rawData: object,
         pollName: string,
-        /** Avaiaible poll voting options */
+        /** Доступные варианты голосования в опросе */
         pollOptions: string[],
-        /** False for a single choice poll, true for a multiple choice poll */
+        /** False — для опроса с одним вариантом, true — для опроса с несколькими вариантами */
         allowMultipleAnswers: boolean,
-        /** The start time of the event in timestamp (10 digits) */
+        /** Время начала события в формате timestamp (10 цифр) */
         eventStartTime: number,
-        /** The end time of the event in timestamp (10 digits) */
+        /** Время окончания события в формате timestamp (10 цифр) */
         eventEndTime?: number,
-        /** The event description */
+        /** Описание события */
         eventDescription?: string,
-        /** The location of the event */
+        /** Местоположение события */
         eventLocation?: {
             degreesLatitude: number;
             degreesLongitude: number;
             name: string;
         },
-        /** WhatsApp call link (video call or voice call) */
+        /** Ссылка на звонок в WhatsApp (видео или голосовой) */
         eventJoinLink?: string,
-        /** Indicates if an event should be sent as an already canceled */
+        /** Указывает, должно ли событие быть отправлено как уже отмененное */
         isEventCaneled: boolean,
-        /** The custom message secret, can be used as an event ID */
+        /** Секрет сообщения, может быть использован как идентификатор события */
         messageSecret?: Array<number>,
         /* 
-        * Reloads this Message object's data in-place with the latest values from WhatsApp Web. 
-        * Note that the Message must still be in the web app cache for this to work, otherwise will return null.
+        * Обновляет данные этого объекта Message на месте, подгружая последние значения из WhatsApp Web.
+        * Заметьте, сообщение должно быть в кэше веб-приложения, иначе метод вернёт null.
         */
         reload: () => Promise<Message>,
-        /** Accept the Group V4 Invite in message */
+        /** Принять Group V4 Invite, содержащийся в сообщении */
         acceptGroupV4Invite: () => Promise<{status: number}>,
-        /** Deletes the message from the chat */
+        /** Удаляет сообщение из чата */
         delete: (everyone?: boolean, clearMedia?: boolean) => Promise<void>,
-        /** Downloads and returns the attached message media */
+        /** Загружает и возвращает медиа, прикреплённое к сообщению */
         downloadMedia: () => Promise<MessageMedia>,
-        /** Returns the Chat this message was sent in */
+        /** Возвращает чат, в котором было отправлено сообщение */
         getChat: () => Promise<Chat>,
-        /** Returns the Contact this message was sent from */
+        /** Возвращает контакт, от которого было отправлено сообщение */
         getContact: () => Promise<Contact>,
-        /** Returns the Contacts mentioned in this message */
+        /** Возвращает контакты, упомянутые в этом сообщении */
         getMentions: () => Promise<Contact[]>,
-        /** Returns groups mentioned in this message */
+        /** Возвращает группы, упомянутые в этом сообщении */
         getGroupMentions: () => Promise<GroupChat[]|[]>,
-        /** Returns the quoted message, if any */
+        /** Возвращает процитированное сообщение, если оно есть */
         getQuotedMessage: () => Promise<Message>,
         /** 
-         * Sends a message as a reply to this message. 
-         * If chatId is specified, it will be sent through the specified Chat.
-         * If not, it will send the message in the same Chat as the original message was sent. 
+         * Отправляет сообщение в ответ на это сообщение.
+         * Если указан chatId, сообщение будет отправлено в указанный чат.
+         * В противном случае оно будет отправлено в тот же чат, что и исходное сообщение.
          */
         reply: (content: MessageContent, chatId?: string, options?: MessageSendOptions) => Promise<Message>,
-        /** React to this message with an emoji*/
+        /** Поставить реакцию на сообщение с помощью эмодзи */
         react: (reaction: string) => Promise<void>,
         /** 
-         * Forwards this message to another chat (that you chatted before, otherwise it will fail)
+         * Переслать это сообщение в другой чат (в котором вы ранее переписывались, иначе произойдёт ошибка)
          */
         forward: (chat: Chat | string) => Promise<void>,
-        /** Star this message */
+        /** Отметить сообщение как избранное */
         star: () => Promise<void>,
-        /** Unstar this message */
+        /** Убрать отметку избранного с сообщения */
         unstar: () => Promise<void>,
-        /** Pins the message (group admins can pin messages of all group members) */
+        /** Закрепляет сообщение (админы группы могут закреплять сообщения всех участников) */
         pin: (duration: number) => Promise<boolean>,
-        /** Unpins the message (group admins can unpin messages of all group members) */
+        /** Открепляет сообщение (админы группы могут откреплять сообщения всех участников) */
         unpin: () => Promise<boolean>,
-        /** Get information about message delivery status */
+        /** Получить информацию о статусе доставки сообщения */
         getInfo: () => Promise<MessageInfo | null>,
         /**
-         * Gets the order associated with a given message
+         * Получает заказ, связанный с данным сообщением
          */
         getOrder: () => Promise<Order>,
         /**
-         * Gets the payment details associated with a given message
+         * Получает платёжные данные, связанные с данным сообщением
          */
         getPayment: () => Promise<Payment>,
         /**
-         * Get Poll Votes associated with the given message
+         * Получает голоса опроса, связанные с данным сообщением
          */
         getPollVotes: () => Promise<PollVote[]>,
         /**
-         * Gets the reactions associated with the given message
+         * Получает реакции, связанные с данным сообщением
          */
         getReactions: () => Promise<ReactionList[]>,
-        /** Edits the current message */
+        /** Редактирует текущее сообщение */
         edit: (content: MessageContent, options?: MessageEditOptions) => Promise<Message | null>,
         /**
-         * Edits the current ScheduledEvent message.
-         * Once the event is canceled, it can not be edited.
+         * Редактирует текущее сообщение ScheduledEvent.
+         * После отмены события оно не может быть отредактировано.
          */
         editScheduledEvent: (editedEventObject: Event) => Promise<Message | null>,
         /**
-         * Send votes to the poll message
+         * Отправляет голоса на сообщение-опрос
          */
         vote: (selectedOptions: Array<string>) => Promise<void>,
     }
 
-    /** ID that represents a message */
+    /** ID, представляющий сообщение */
     export interface MessageId {
         fromMe: boolean,
         remote: string,
@@ -1229,17 +1228,17 @@ declare namespace WAWebJS {
         _serialized: string,
     }
 
-    /** Options for sending a location */
+    /** Опции для отправки местоположения */
     export interface LocationSendOptions {
-        /** Location name */
+        /** Название местоположения */
         name?: string;
-        /** Location address */
+        /** Адрес места */
         address?: string;
-        /** URL address to be shown within a location message */
+        /** URL-адрес, отображаемый в сообщении о местоположении */
         url?: string;
     }
 
-    /** Location information */
+    /** Информация о местоположении */
     export class Location {
         latitude: string;
         longitude: string;
@@ -1251,18 +1250,18 @@ declare namespace WAWebJS {
         constructor(latitude: number, longitude: number, options?: LocationSendOptions)
     }
 
-    /** Poll send options */
+    /** Опции для отправки опроса */
     export interface PollSendOptions {
-        /** False for a single choice poll, true for a multiple choice poll (false by default) */
+        /** False — для опроса с одним вариантом, true — для опроса с несколькими вариантами (по умолчанию false) */
         allowMultipleAnswers?: boolean,
         /**
-         * The custom message secret, can be used as a poll ID
-         * @note It has to be a unique vector with a length of 32
+         * Пользовательский секрет сообщения, может быть использован как ID опроса.
+         * @note Должен быть уникальным вектором длиной 32
          */
         messageSecret: Array<number>|undefined
     }
 
-    /** Represents a Poll on WhatsApp */
+    /** Представляет опрос в WhatsApp */
     export class Poll {
         pollName: string
         pollOptions: Array<{
@@ -1274,29 +1273,29 @@ declare namespace WAWebJS {
         constructor(pollName: string, pollOptions: Array<string>, options?: PollSendOptions)
     }
 
-    /** ScheduledEvent send options */
+    /** Опции отправки запланированного события */
     export interface ScheduledEventSendOptions {
-        /** The scheduled event description */
+        /** Описание запланированного события */
         description?: string,
-        /** The end time of the event */
+        /** Время окончания события */
         endTime?: Date,
-        /** The location of the event */
+        /** Местоположение события */
         location?: string,
-        /** The type of a WhatsApp call link to generate, valid values are: `video` | `voice` | `none` */
+        /** Тип создаваемой ссылки на звонок в WhatsApp: `video` | `voice` | `none` */
         callType?: string,
         /**
-         * Indicates if a scheduled event should be sent as an already canceled
+         * Указывает, должно ли запланированное событие быть отправлено как уже отмененное
          * @default false
          */
         isEventCanceled?: boolean
         /**
-         * The custom message secret, can be used as an event ID
-         * @note It has to be a unique vector with a length of 32
+         * Пользовательский секрет сообщения, может быть использован как ID события
+         * @note Должен быть уникальным вектором длиной 32
          */
         messageSecret: Array<number>|undefined
     }
 
-    /** Represents a ScheduledEvent on WhatsApp */
+    /** Представляет запланированное событие в WhatsApp */
     export class ScheduledEvent {
         name: string
         startTimeTs: number
@@ -1312,130 +1311,129 @@ declare namespace WAWebJS {
         constructor(name: string, startTime: Date, options?: ScheduledEventSendOptions)
     }
 
-    /** Represents a Poll Vote on WhatsApp */
+    /** Представляет голос в опросе на WhatsApp */
     export interface PollVote {
-        /** The person who voted */
+        /** Пользователь, который проголосовал */
         voter: string;
 
         /**
-         * The selected poll option(s)
-         * If it's an empty array, the user hasn't selected any options on the poll,
-         * may occur when they deselected all poll options
+         * Выбранные опции опроса.
+         * Если это пустой массив, пользователь не выбрал ни одной опции оз опроса — может быть, он снял все выбранные опции
          */
         selectedOptions: SelectedPollOption[];
 
-        /** Timestamp the option was selected or deselected at */
+        /** Временная метка, когда опция была выбрана или снята */
         interractedAtTs: number;
 
-        /** The poll creation message associated with the poll vote */
+        /** Сообщение, создавшее опрос, связанное с этим голосом */
         parentMessage: Message;
     }
 
-    /** Selected poll option structure */
+    /** Структура выбранной опции опроса */
     export interface SelectedPollOption {
-        /** The local selected option ID */
+        /** Локальный ID выбранной опции */
         id: number;
 
-        /** The option name */
+        /** Название опции */
         name: string;
     }
 
     export interface Label {
-        /** Label name */
+        /** Название метки */
         name: string,
-        /** Label ID */
+        /** ID метки */
         id: string,
-        /** Color assigned to the label */
+        /** Цвет, присвоенный метке */
         hexColor: string,
 
-        /** Get all chats that have been assigned this Label */
+        /** Получить все чаты, которым назначена эта метка */
         getChats: () => Promise<Chat[]>
     }
 
     export interface Broadcast {
-        /** Chat Object ID */
+        /** ID объекта чата */
         id: {
             server: string,
             user: string,
             _serialized: string
         },
-        /** Unix timestamp of last story */
+        /** Unix-время последней истории */
         timestamp: number,
-        /** Number of available statuses */
+        /** Количество доступных статусов */
         totalCount: number,
-        /** Number of not viewed */
+        /** Количество непросмотренных */
         unreadCount: number,
         /** Unix timestamp of last story */
         msgs: Message[],
 
-        /** Returns the Chat of the owner of the story */
+        /** Возвращает чат владельца истории */
         getChat: () => Promise<Chat>,
-        /** Returns the Contact of the owner of the story */
+        /** Возвращает контакт владельца истории */
         getContact: () => Promise<Contact>,
     }
 
-    /** Options for sending a message */
+    /** Опции для отправки сообщения */
     export interface MessageSendOptions {
-        /** Show links preview. Has no effect on multi-device accounts. */
+        /** Показывать превью ссылок. Не влияет на мультиустройственные аккаунты. */
         linkPreview?: boolean
-        /** Send audio as voice message with a generated waveform */
+        /** Отправлять аудио как голосовое сообщение с сгенерированным вейвформом */
         sendAudioAsVoice?: boolean
-        /** Send video as gif */
+        /** Отправлять видео как GIF */
         sendVideoAsGif?: boolean
-        /** Send media as sticker */
+        /** Отправлять медиа как стикер */
         sendMediaAsSticker?: boolean
-        /** Send media as document */
+        /** Отправлять медиа как документ */
         sendMediaAsDocument?: boolean
-        /** Send media as quality HD */
+        /** Отправлять медиа в HD-качестве */
         sendMediaAsHd?: boolean
-        /** Send photo/video as a view once message */
+        /** Отправлять фото/видео как одноразовое сообщение */
         isViewOnce?: boolean
-        /** Automatically parse vCards and send them as contacts */
+        /** Автоматически парсить vCard и отправлять их как контакты */
         parseVCards?: boolean
-        /** Image or videos caption */
+        /** Подпись для изображения или видео */
         caption?: string
-        /** Id of the message that is being quoted (or replied to) */
+        /** ID сообщения, которое цитируется (или на которое отвечают) */
         quotedMessageId?: string
-        /** User IDs to mention in the message */
+        /** ID пользователей для упоминания в сообщении */
         mentions?: string[]
-        /** An array of object that handle group mentions */
+        /** Массив объектов, отвечающих за групповые упоминания */
         groupMentions?: {
-            /** The name of a group to mention (can be custom) */
+            /** Название группы для упоминания (может быть произвольным) */
             subject: string,
-            /** The group ID, e.g.: 'XXXXXXXXXX@g.us' */
+            /** ID группы, например: 'XXXXXXXXXX@g.us' */
             id: string
         }[]
-        /** Send 'seen' status */
+        /** Отправлять статус 'seen' */
         sendSeen?: boolean
-        /** Bot Wid when doing a bot mention like @Meta AI */
+        /** WID бота при упоминании бота (например, @Meta AI) */
         invokedBotWid?: string
-        /** Media to be sent */
+        /** Отправляемое медиа */
         media?: MessageMedia
-        /** Extra options */
+        /** Дополнительные опции */
         extra?: any
-        /** Sticker name, if sendMediaAsSticker is true */
+        /** Название стикера, если sendMediaAsSticker = true */
         stickerName?: string
-        /** Sticker author, if sendMediaAsSticker is true */
+        /** Автор стикера, если sendMediaAsSticker = true */
         stickerAuthor?: string
-        /** Sticker categories, if sendMediaAsSticker is true */
+        /** Категории стикера, если sendMediaAsSticker = true */
         stickerCategories?: string[],
-        /** Should the bot send a quoted message without the quoted message if it fails to get the quote?
-         * @default true (enabled) */
+        /** Должен ли бот отправлять цитируемое сообщение без цитаты в случае ошибки получения цитаты?
+         * @default true (включено) */
         ignoreQuoteErrors?: boolean
         /**
-         * Should the bot wait for the message send result?
+         * Должен ли бот ждать результата отправки сообщения?
          * @default false
          */
         waitUntilMsgSent?: boolean
     }
 
-    /** Options for editing a message */
+    /** Опции для редактирования сообщения */
     export interface MessageEditOptions {
-        /** Show links preview. Has no effect on multi-device accounts. */
+        /** Показывать предварительный просмотр ссылок. Не влияет на мультиустройственные аккаунты. */
         linkPreview?: boolean
-        /** User IDs of users that being mentioned in the message */
+        /** ID пользователей, упоминаемых в сообщении */
         mentions?: string[]
-        /** Extra options */
+        /** Дополнительные опции */
         extra?: any
     }
 
@@ -1446,15 +1444,15 @@ declare namespace WAWebJS {
         reqOptions?: RequestInit
     }
 
-    /** Media attached to a message */
+    /** Медиа, прикреплённое к сообщению */
     export class MessageMedia {
-        /** MIME type of the attachment */
+        /** MIME-тип вложения */
         mimetype: string
-        /** Base64-encoded data of the file */
+        /** Данные файла в Base64 */
         data: string
-        /** Document file name. Value can be null */
+        /** Имя файла документа. Может быть null */
         filename?: string | null
-        /** Document file size in bytes. Value can be null. */
+        /** Размер документа в байтах. Может быть null. */
         filesize?: number | null
 
         /**
@@ -1465,17 +1463,17 @@ declare namespace WAWebJS {
          */
         constructor(mimetype: string, data: string, filename?: string | null, filesize?: number | null)
 
-        /** Creates a MessageMedia instance from a local file path */
+        /** Создаёт экземпляр MessageMedia из локального пути к файлу */
         static fromFilePath: (filePath: string) => MessageMedia
 
-        /** Creates a MessageMedia instance from a URL */
+        /** Создаёт экземпляр MessageMedia из URL */
         static fromUrl: (url: string, options?: MediaFromURLOptions) => Promise<MessageMedia>
     }
 
     export type MessageContent = string | MessageMedia | Location | Poll | Contact | Contact[] | List | Buttons | ScheduledEvent
 
     /**
-     * Represents a Contact on WhatsApp
+     * Представляет контакт в WhatsApp
      *
      * @example 
      * {
@@ -1504,69 +1502,69 @@ declare namespace WAWebJS {
      * }
      */
     export interface Contact {
-        /** Contact's phone number */
+        /** Номер телефона контакта */
         number: string,
-        /** Indicates if the contact is a business contact */
+        /** Указывает, является ли контакт бизнес-аккаунтом */
         isBusiness: boolean,
-        /** ID that represents the contact */
+        /** ID, представляющий контакт */
         id: ContactId,
-        /** Indicates if the contact is an enterprise contact */
+        /** Указывает, является ли контакт корпоративным аккаунтом */
         isEnterprise: boolean,
-        /** Indicates if the contact is a group contact */
+        /** Указывает, является ли контакт групповым */
         isGroup: boolean,
-        /** Indicates if the contact is the current user's contact */
+        /** Указывает, является ли контакт контактом текущего пользователя */
         isMe: boolean,
-        /** Indicates if the number is saved in the current phone's contacts */
+        /** Указывает, сохранён ли номер в контактах текущего телефона */
         isMyContact: boolean
-        /** Indicates if the contact is a user contact */
+        /** Указывает, является ли контакт пользовательским */
         isUser: boolean,
-        /** Indicates if the number is registered on WhatsApp */
+        /** Указывает, зарегистрирован ли номер в WhatsApp */
         isWAContact: boolean,
-        /** Indicates if you have blocked this contact */
+        /** Указывает, заблокировали ли вы этот контакт */
         isBlocked: boolean,
-        /** @todo verify labels type. didn't have any documentation */
+        /** @todo проверить тип labels. Документация отсутствует */
         labels?: string[],
-        /** The contact's name, as saved by the current user */
+        /** Имя контакта, сохранённое текущим пользователем */
         name?: string,
-        /** The name that the contact has configured to be shown publically */
+        /** Имя, которое контакт настроил для публичного отображения */
         pushname: string,
-        /** @todo missing documentation */
+        /** @todo отсутствует документация */
         sectionHeader: string,
-        /** A shortened version of name */
+        /** Сокращённая версия имени */
         shortName?: string,
-        /** Indicates if the status from the contact is muted */
+        /** Указывает, отключены ли статусы контакта */
         statusMute: boolean,
-        /** @todo missing documentation */
+        /** @todo отсутствует документация */
         type: string,
-        /** @todo missing documentation */
+        /** @todo отсутствует документация */
         verifiedLevel?: undefined,
-        /** @todo missing documentation */
+        /** @todo отсутствует документация */
         verifiedName?: undefined,
 
-        /** Returns the contact's profile picture URL, if privacy settings allow it */
+        /** Возвращает URL профиля контакта, если настройки приватности это позволяют */
         getProfilePicUrl: () => Promise<string>,
 
-        /** Returns the Chat that corresponds to this Contact.  
-         * Will return null when getting chat for currently logged in user.
+        /** Возвращает чат, соответствующий этому контакту. 
+         * Вернёт null при запросе чата текущего пользователя.
          */
         getChat: () => Promise<Chat>,
         
-        /** Returns the contact's countrycode, (1541859685@c.us) => (1) */
+        /** Возвращает код страны контакта, (1541859685@c.us) => (1) */
         getCountryCode(): Promise<string>,
         
-        /** Returns the contact's formatted phone number, (12345678901@c.us) => (+1 (234) 5678-901) */
+        /** Возвращает форматированный номер контакта, (12345678901@c.us) => (+1 (234) 5678-901) */
         getFormattedNumber(): Promise<string>,
         
-        /** Blocks this contact from WhatsApp */
+        /** Блокирует контакт в WhatsApp */
         block: () => Promise<boolean>,
 
-        /** Unlocks this contact from WhatsApp */
+        /** Разблокирует контакт в WhatsApp */
         unblock: () => Promise<boolean>,
 
-        /** Gets the Contact's current "about" info. Returns null if you don't have permission to read their status.  */
+        /** Получает текущую информацию "about" контакта. Вернёт null, если у вас нет прав на чтение статуса. */
         getAbout: () => Promise<string | null>,
         
-        /** Gets the Contact's common groups with you. Returns empty array if you don't have any common group. */
+        /** Получает общие группы контакта с вами. Вернёт пустой массив, если общих групп нет. */
         getCommonGroups: () => Promise<ChatId[]>
 
     }
@@ -1603,55 +1601,55 @@ declare namespace WAWebJS {
 
     export interface BusinessContact extends Contact {
         /** 
-         * The contact's business profile
+         * Бизнес-профиль контакта
          */
         businessProfile: {
-            /** The contact's business profile id */
+            /** ID бизнес-профиля контакта */
             id: ContactId,
 
-            /** The contact's business profile tag */
+            /** Тег бизнес-профиля контакта */
             tag: string,
 
-            /** The contact's business profile description */
+            /** Описание бизнес-профиля контакта */
             description: string,
 
-            /** The contact's business profile categories */
+            /** Категории бизнес-профиля контакта */
             categories: BusinessCategory[],
 
-            /** The contact's business profile options */
+            /** Опции бизнес-профиля контакта */
             profileOptions: {
-                /** The contact's business profile commerce experience*/
+                /** Коммерческий опыт бизнес-профиля контакта */
                 commerceExperience: string,
                 
-                /** The contact's business profile cart options */
+                /** Параметры корзины бизнес-профиля контакта */
                 cartEnabled: boolean,
             }
 
-            /** The contact's business profile email */
+            /** Email бизнес-профиля контакта */
             email: string,
 
-            /** The contact's business profile websites */
+            /** Веб-сайты бизнес-профиля контакта */
             website: string[],
 
-            /** The contact's business profile latitude */
+            /** Широта бизнес-профиля контакта */
             latitude: number,
             
-            /** The contact's business profile longitude */
+            /** Долгота бизнес-профиля контакта */
             longitude: number,
             
-            /** The contact's business profile work hours*/
+            /** Рабочие часы бизнес-профиля контакта */
             businessHours: BusinessHours
             
-            /** The contact's business profile address */
+            /** Адрес бизнес-профиля контакта */
             address: string,
             
-            /** The contact's business profile facebook page */
+            /** Страница Facebook бизнес-профиля контакта */
             fbPage: object,
             
-            /** Indicate if the contact's business profile linked */
+            /** Показывает, связан ли бизнес-профиль контакта */
             ifProfileLinked: boolean
             
-            /** The contact's business profile coverPhoto */
+            /** Обложка бизнес-профиля контакта */
             coverPhoto: null | any,
         }
     }
@@ -1661,7 +1659,7 @@ declare namespace WAWebJS {
     }
 
     /**
-     * Represents a Chat on WhatsApp
+     * Представляет чат в WhatsApp
      *
      * @example
      * {
@@ -1679,72 +1677,72 @@ declare namespace WAWebJS {
      * }
      */
     export interface Chat {
-        /** Indicates if the Chat is archived */
+        /** Указывает, архивирован ли чат */
         archived: boolean,
-        /** ID that represents the chat */
+        /** ID, представляющий чат */
         id: ChatId,
-        /** Indicates if the Chat is a Group Chat */
+        /** Указывает, является ли чат групповым */
         isGroup: boolean,
-        /** Indicates if the Chat is readonly */
+        /** Указывает, является ли чат только для чтения */
         isReadOnly: boolean,
-        /** Indicates if the Chat is muted */
+        /** Указывает, отключён ли звук чата */
         isMuted: boolean,
-        /** Unix timestamp for when the mute expires */
+        /** Unix-время, когда отключение звука истечёт */
         muteExpiration: number,
-        /** Title of the chat */
+        /** Название чата */
         name: string,
-        /** Unix timestamp for when the last activity occurred */
+        /** Unix-время последней активности */
         timestamp: number,
-        /** Amount of messages unread */
+        /** Количество непрочитанных сообщений */
         unreadCount: number,
-        /** Last message of chat */
+        /** Последнее сообщение чата */
         lastMessage: Message,
-        /** Indicates if the Chat is pinned */
+        /** Указывает, закреплён ли чат */
         pinned: boolean,
 
-        /** Archives this chat */
+        /** Архивировать этот чат */
         archive: () => Promise<void>,
-        /** Pins this chat and returns its new Pin state */
+        /** Закрепляет этот чат и возвращает его новое состояние закрепления */
         pin: () => Promise<boolean>,
-        /** Unpins this chat and returns its new Pin state */
+        /** Открепляет этот чат и возвращает его новое состояние закрепления */
         unpin: () => Promise<boolean>,
-        /** Clears all messages from the chat */
+        /** Очищает все сообщения в чате */
         clearMessages: () => Promise<boolean>,
-        /** Stops typing or recording in chat immediately. */
+        /** Немедленно прекращает ввод текста или запись в чате. */
         clearState: () => Promise<boolean>,
-        /** Deletes the chat */
+        /** Удаляет чат */
         delete: () => Promise<boolean>,
-        /** Loads chat messages, sorted from earliest to latest. */
+        /** Загружает сообщения чата, отсортированные от самых ранних к самым поздним. */
         fetchMessages: (searchOptions: MessageSearchOptions) => Promise<Message[]>,
-        /** Mutes this chat forever, unless a date is specified */
+        /** Выключает звук в чате навсегда, если не указана дата */
         mute: (unmuteDate?: Date) => Promise<{ isMuted: boolean, muteExpiration: number }>,
-        /** Send a message to this chat */
+        /** Отправляет сообщение в этот чат */
         sendMessage: (content: MessageContent, options?: MessageSendOptions) => Promise<Message>,
-        /** Sets the chat as seen */
+        /** Отмечает чат как просмотренный */
         sendSeen: () => Promise<boolean>,
-        /** Simulate recording audio in chat. This will last for 25 seconds */
+        /** Симулирует запись аудио в чате. Продолжится 25 секунд */
         sendStateRecording: () => Promise<void>,
-        /** Simulate typing in chat. This will last for 25 seconds. */
+        /** Симулирует набор текста в чате. Продлится 25 секунд. */
         sendStateTyping: () => Promise<void>,
-        /** un-archives this chat */
+        /** Разархивирует этот чат */
         unarchive: () => Promise<void>,
-        /** Unmutes this chat */
+        /** Включает звук в чате */
         unmute: () => Promise<{ isMuted: boolean, muteExpiration: number }>,
-        /** Returns the Contact that corresponds to this Chat. */
+        /** Возвращает контакт, соответствующий этому чату. */
         getContact: () => Promise<Contact>,
-        /** Marks this Chat as unread */
+        /** Отмечает чат как непрочитанный */
         markUnread: () => Promise<void>,
-        /** Returns array of all Labels assigned to this Chat */
+        /** Возвращает массив всех меток, назначенных этому чату */
         getLabels: () => Promise<Label[]>,
-        /** Add or remove labels to this Chat */
+        /** Добавляет или удаляет метки в этом чате */
         changeLabels: (labelIds: Array<string | number>) => Promise<void>
-        /** Gets instances of all pinned messages in a chat */
+        /** Получает экземпляры всех закреплённых сообщений в чате */
         getPinnedMessages: () => Promise<[Message]|[]>
         /** Sync history conversation of the Chat */
         syncHistory: () => Promise<boolean>
-        /** Add or edit a customer note */
+        /** Добавляет или редактирует заметку клиента */
         addOrEditCustomerNote: (note: string) => Promise<void>
-        /** Get a customer note */
+        /** Получает заметку клиента */
         getCustomerNote: () => Promise<{
             chatId: string;
             content: string;
@@ -1756,113 +1754,113 @@ declare namespace WAWebJS {
     }
 
     export interface Channel {
-        /** ID that represents the channel */
+        /** ID, представляющий канал */
         id: {
             server: string;
             user: string;
             _serialized: string;
         };
-        /** Title of the channel */
+        /** Название канала */
         name: string;
-        /** The channel description */
+        /** Описание канала */
         description: string;
-        /** Indicates if it is a Channel */
+        /** Указывает, является ли объект каналом */
         isChannel: boolean;
-        /** Indicates if it is a Group */
+        /** Указывает, является ли объект группой */
         isGroup: boolean;
-        /** Indicates if the channel is readonly */
+        /** Указывает, является ли канал только для чтения */
         isReadOnly: boolean;
-        /** Amount of messages unread */
+        /** Количество непрочитанных сообщений */
         unreadCount: number;
-        /** Unix timestamp for when the last activity occurred */
+        /** Unix-время последней активности */
         timestamp: number;
-        /** Indicates if the channel is muted or not */
+        /** Указывает, выключен ли звук канала */
         isMuted: boolean;
-        /** Unix timestamp for when the mute expires */
+        /** Unix-время, когда выключение звука истечёт */
         muteExpiration: number;
-        /** Last message in the channel */
+        /** Последнее сообщение в канале */
         lastMessage: Message | undefined;
 
-        /** Gets the subscribers of the channel (only those who are in your contact list) */
+        /** Получает подписчиков канала (только тех, кто в вашем списке контактов) */
         getSubscribers(limit?: number): Promise<{contact: Contact, role: string}[]>;
-        /** Updates the channel subject */
+        /** Обновляет тему канала */
         setSubject(newSubject: string): Promise<boolean>;
-        /** Updates the channel description */
+        /** Обновляет описание канала */
         setDescription(newDescription: string): Promise<boolean>;
-        /** Updates the channel profile picture */
+        /** Обновляет аватар канала */
         setProfilePicture(newProfilePicture: MessageMedia): Promise<boolean>;
         /**
-         * Updates available reactions to use in the channel
+         * Обновляет доступные реакции в канале
          * 
-         * Valid values for passing to the method are:
-         * 0 for NONE reactions to be avaliable
-         * 1 for BASIC reactions to be available: 👍, ❤️, 😂, 😮, 😢, 🙏
-         * 2 for ALL reactions to be available
+         * Допустимые значения для передачи в метод:
+         * 0 — NONE: реакции недоступны
+         * 1 — BASIC: базовые реакции доступны: 👍, ❤️, 😂, 😮, 😢, 🙏
+         * 2 — ALL: все реакции доступны
          */
         setReactionSetting(reactionCode: number): Promise<boolean>;
-        /** Mutes the channel */
+        /** Заглушает канал */
         mute(): Promise<boolean>;
-        /** Unmutes the channel */
+        /** Включает звук канала */
         unmute(): Promise<boolean>;
-        /** Sends a message to this channel */
+        /** Отправляет сообщение в канал */
         sendMessage(content: string|MessageMedia, options?: MessageSendChannelOptions): Promise<Message>;
-        /** Sets the channel as seen */
+        /** Отмечает канал как просмотренный */
         sendSeen(): Promise<boolean>;
-        /** Sends a channel admin invitation to a user, allowing them to become an admin of the channel */
+        /** Отправляет приглашение стать админом канала пользователю */
         sendChannelAdminInvite(chatId: string, options?: { comment?: string }): Promise<boolean>;
-        /** Accepts a channel admin invitation and promotes the current user to a channel admin */
+        /** Принимает приглашение стать админом канала и повышает текущего пользователя до администратора канала */
         acceptChannelAdminInvite(): Promise<boolean>;
-        /** Revokes a channel admin invitation sent to a user by a channel owner */
+        /** Отзывает приглашение администратора канала, отправленное владельцем канала */
         revokeChannelAdminInvite(userId: string): Promise<boolean>;
-        /** Demotes a channel admin to a regular subscriber (can be used also for self-demotion) */
+        /** Понижает администратора канала до обычного подписчика (может использоваться и для самопонижения) */
         demoteChannelAdmin(userId: string): Promise<boolean>;
-        /** Loads channel messages, sorted from earliest to latest */
+        /** Загружает сообщения канала, отсортированные от самых ранних к самым поздним */
         fetchMessages: (searchOptions: MessageSearchOptions) => Promise<Message[]>;
         /**
-         * Transfers a channel ownership to another user.
-         * Note: the user you are transferring the channel ownership to must be a channel admin.
+         * Передаёт право собственности на канал другому пользователю.
+         * Примечание: пользователь, которому вы передаёте право собственности, должен быть администратором канала.
          */
         transferChannelOwnership(newOwnerId: string, options?: TransferChannelOwnershipOptions): Promise<boolean>;
-        /** Deletes the channel you created */
+        /** Удаляет созданный вами канал */
         deleteChannel(): Promise<boolean>;
     }
 
-    /** Options for transferring a channel ownership to another user */
+    /** Опции для передачи права собственности на канал другому пользователю */
     export interface TransferChannelOwnershipOptions {
         /**
-         * If true, after the channel ownership is being transferred to another user,
-         * the current user will be dismissed as a channel admin and will become to a channel subscriber.
+         * Если true, после передачи права собственности на канал другому пользователю,
+         * текущий пользователь будет понижен с администратора канала до подписчика.
          */
         shouldDismissSelfAsAdmin?: boolean
     }
 
-    /** Options for sending a message */
+    /** Опции для отправки сообщения */
     export interface MessageSendChannelOptions {
-        /** Image or videos caption */
+        /** Подпись для изображения или видео */
         caption?: string
-        /** User IDs of user that will be mentioned in the message */
+        /** ID пользователей для упоминания в сообщении */
         mentions?: string[]
-        /** Image or video to be sent */
+        /** Изображение или видео для отправки */
         media?: MessageMedia
-        /** Extra options */
+        /** Дополнительные параметры */
         extra?: any
     }
 
     export interface MessageSearchOptions {
         /**
-         * The amount of messages to return. If no limit is specified, the available messages will be returned.
-         * Note that the actual number of returned messages may be smaller if there aren't enough messages in the conversation. 
-         * Set this to Infinity to load all messages.
+         * Количество сообщений для возврата. Если лимит не установлен, будут возвращены доступные сообщения.
+         * Учтите, что фактическое количество сообщений может быть меньше, если их недостаточно в разговоре.
+         * Установите Infinity для загрузки всех сообщений.
          */
         limit?: number
         /**
-        * Return only messages from the bot number or vise versa. To get all messages, leave the option undefined.
+        * Возвращать только сообщения, отправленные с номера бота, или наоборот. Чтобы получить все сообщения, оставьте параметр undefined.
         */
         fromMe?: boolean
     }
 
     /**
-     * Id that represents the chat
+     * ID, представляющий чат
      * 
      * @example
      * id: {
@@ -1873,17 +1871,17 @@ declare namespace WAWebJS {
      */
     export interface ChatId {
         /**
-         * Whatsapp server domain
+         * Домен сервера WhatsApp
          * @example `c.us`
          */
         server: string,
         /**
-         * User whatsapp number
+         * Номер пользователя WhatsApp
          * @example `554199999999`
          */
         user: string,
         /**
-         * Serialized id
+         * Сериализованный ID
          * @example `554199999999@c.us`
          */
         _serialized: string,
@@ -1899,11 +1897,11 @@ declare namespace WAWebJS {
         isSuperAdmin: boolean
     }
 
-    /** Promotes or demotes participants by IDs to regular users or admins */
+    /** Повышает или понижает участников (по ID) до обычных пользователей или администраторов */
     export type ChangeParticipantsPermissions = 
         (participantIds: Array<string>) => Promise<{ status: number }>
 
-    /** An object that handles the result for addParticipants method */
+    /** Объект, содержащий результат метода addParticipants */
     export interface AddParticipantsResult {
         [participantId: string]: {
             code: number;
@@ -1912,131 +1910,131 @@ declare namespace WAWebJS {
         }
     }
 
-    /** An object that handles options for adding participants */
+    /** Объект, содержащий опции для добавления участников */
     export interface AddParticipantsOptions {
         /**
-         * The number of milliseconds to wait before adding the next participant.
-         * If it is an array, a random sleep time between the sleep[0] and sleep[1] values will be added
-         * (the difference must be >=100 ms, otherwise, a random sleep time between sleep[1] and sleep[1] + 100
-         * will be added). If sleep is a number, a sleep time equal to its value will be added
+         * Количество миллисекунд, которое нужно ждать перед добавлением следующего участника.
+         * Если sleep — массив, добавляется случайное значение между sleep[0] и sleep[1]
+         * (разница должна быть >=100 мс, иначе будет добавлено случайное время от sleep[1] до sleep[1]+100).
+         * Если sleep — число, будет добавлена пауза равная этому значению.
          * @default [250,500]
          */
         sleep?: Array<number>|number,
         /**
-         * If true, the inviteV4 will be sent to those participants
-         * who have restricted others from being automatically added to groups,
-         * otherwise the inviteV4 won't be sent
+         * Если true, inviteV4 будет отправлен тем участникам,
+         * которые ограничили автоматическое добавление в группы,
+         * иначе inviteV4 отправляться не будет
          * @default true
          */
         autoSendInviteV4?: boolean,
         /**
-         * The comment to be added to an inviteV4 (empty string by default)
+         * Комментарий, добавляемый к inviteV4 (по умолчанию пустая строка)
          * @default ''
          */
         comment?: string
     }
 
-    /** An object that handles the information about the group membership request */
+    /** Объект, содержащий информацию о запросе на вступление в группу */
     export interface GroupMembershipRequest {
-        /** The wid of a user who requests to enter the group */
+        /** WID пользователя, который запрашивает вход в группу */
         id: Object;
-        /** The wid of a user who created that request */
+        /** WID пользователя, создавшего этот запрос */
         addedBy: Object;
-        /** The wid of a community parent group to which the current group is linked */
+        /** WID родительской группы сообщества, к которой привязана текущая группа */
         parentGroupId: Object | null;
-        /** The method used to create the request: NonAdminAdd/InviteLink/LinkedGroupJoin */
+        /** Метод, использованный для создания запроса: NonAdminAdd/InviteLink/LinkedGroupJoin */
         requestMethod: string,
-        /** The timestamp the request was created at */
+        /** Время создания запроса (Unix timestamp) */
         t: number
     }
 
-    /** An object that handles the result for membership request action */
+    /** Объект, содержащий результат действия по запросу на членство */
     export interface MembershipRequestActionResult {
-        /** User ID whos membership request was approved/rejected */
+        /** ID пользователя, чей запрос на членство был одобрен/отклонён */
         requesterId: Array<string> | string | null;
-        /** An error code that occurred during the operation for the participant */
+        /** Код ошибки, возникший при выполнении операции для участника */
         error?: number;
-        /** A message with a result of membership request action */
+        /** Сообщение с результатом действия по запросу на членство */
         message: string;
     }
 
-    /** Options for performing a membership request action  */
+    /** Опции для выполнения операции по запросу на членство */
     export interface MembershipRequestActionOptions {
-        /** User ID/s who requested to join the group, if no value is provided, the method will search for all membership requests for that group */
+        /** ID пользователя/пользователей, запрос на членство которых нужно обработать. Если не задано, метод найдёт все запросы для данной группы */
         requesterIds: Array<string> | string | null;
-        /** The number of milliseconds to wait before performing an operation for the next requester. If it is an array, a random sleep time between the sleep[0] and sleep[1] values will be added (the difference must be >=100 ms, otherwise, a random sleep time between sleep[1] and sleep[1] + 100 will be added). If sleep is a number, a sleep time equal to its value will be added. By default, sleep is an array with a value of [250, 500] */
+        /** Количество миллисекунд ожидания перед выполнением операции для следующего запроса. Если sleep — массив, добавляется случайная задержка между sleep[0] и sleep[1] (разница должна быть >=100 мс, иначе будет добавлена задержка между sleep[1] и sleep[1]+100). Если sleep — число, добавляется задержка равная этому числу. По умолчанию sleep [250, 500] */
         sleep: Array<number> | number | null;
     }
 
     export interface GroupChat extends Chat {
-        /** Group owner */
+        /** Владелец группы */
         owner: ContactId;
-        /** Date at which the group was created */
+        /** Дата создания группы */
         createdAt: Date;
-        /** Group description */
+        /** Описание группы */
         description: string;
-        /** Group participants */
+        /** Участники группы */
         participants: Array<GroupParticipant>;
-        /** Adds a list of participants by ID to the group */
+        /** Добавляет список участников по ID в группу */
         addParticipants: (participantIds: string | string[], options?: AddParticipantsOptions) => Promise<{ [key: string]: AddParticipantsResult } | string>;
-        /** Removes a list of participants by ID to the group */
+        /** Удаляет список участников по ID из группы */
         removeParticipants: (participantIds: string[]) => Promise<{ status: number }>;
-        /** Promotes participants by IDs to admins */
+        /** Повышает участников по ID до админов */
         promoteParticipants: ChangeParticipantsPermissions;
-        /** Demotes participants by IDs to regular users */
+        /** Понижает участников по ID до обычных пользователей */
         demoteParticipants: ChangeParticipantsPermissions;
-        /** Updates the group subject */
+        /** Обновляет тему группы */
         setSubject: (subject: string) => Promise<boolean>;
-        /** Updates the group description */
+        /** Обновляет описание группы */
         setDescription: (description: string) => Promise<boolean>;
         /**
-         * Updates the group setting to allow only admins to add members to the group.
-         * @param {boolean} [adminsOnly=true] Enable or disable this option 
-         * @returns {Promise<boolean>} Returns true if the setting was properly updated. This can return false if the user does not have the necessary permissions.
+         * Обновляет настройку группы, разрешающую только администраторам добавлять участников.
+         * @param {boolean} [adminsOnly=true] Включить или отключить опцию
+         * @returns {Promise<boolean>} Возвращает true, если настройка успешно обновлена. Может вернуть false, если у пользователя нет прав.
          */
         setAddMembersAdminsOnly: (adminsOnly?: boolean) => Promise<boolean>;
-        /** Updates the group settings to only allow admins to send messages
-         * @param {boolean} [adminsOnly=true] Enable or disable this option
-         * @returns {Promise<boolean>} Returns true if the setting was properly updated. This can return false if the user does not have the necessary permissions.
+        /** Обновляет настройку группы для разрешения отправки сообщений только администраторам
+         * @param {boolean} [adminsOnly=true] Включить или отключить опцию
+         * @returns {Promise<boolean>} Возвращает true при успешном обновлении настройки. Может вернуть false без прав.
          */
         setMessagesAdminsOnly: (adminsOnly?: boolean) => Promise<boolean>;
         /**
-         * Updates the group settings to only allow admins to edit group info (title, description, photo).
-         * @param {boolean} [adminsOnly=true] Enable or disable this option
-         * @returns {Promise<boolean>} Returns true if the setting was properly updated. This can return false if the user does not have the necessary permissions.
+         * Обновляет настройку группы, разрешающую только администраторам редактировать информацию (тема, описание, фото).
+         * @param {boolean} [adminsOnly=true] Включить или отключить опцию
+         * @returns {Promise<boolean>} Возвращает true при успешном обновлении настройки. Может вернуть false без прав.
          */
         setInfoAdminsOnly: (adminsOnly?: boolean) => Promise<boolean>;
         /**
-         * Gets an array of membership requests
-         * @returns {Promise<Array<GroupMembershipRequest>>} An array of membership requests
+         * Получает массив запросов на вступление в группу
+         * @returns {Promise<Array<GroupMembershipRequest>>} Массив запросов на членство
          */
         getGroupMembershipRequests: () => Promise<Array<GroupMembershipRequest>>;
         /**
-         * Approves membership requests if any
-         * @param {MembershipRequestActionOptions} options Options for performing a membership request action
-         * @returns {Promise<Array<MembershipRequestActionResult>>} Returns an array of requester IDs whose membership requests were approved and an error for each requester, if any occurred during the operation. If there are no requests, an empty array will be returned
+         * Одобряет запросы на членство, если есть
+         * @param {MembershipRequestActionOptions} options Опции для выполнения действия по запросу
+         * @returns {Promise<Array<MembershipRequestActionResult>>} Возвращает массив результатов действий по запросам; пустой массив, если запросов нет
          */
         approveGroupMembershipRequests: (options: MembershipRequestActionOptions) => Promise<Array<MembershipRequestActionResult>>;
         /**
-         * Rejects membership requests if any
-         * @param {MembershipRequestActionOptions} options Options for performing a membership request action
-         * @returns {Promise<Array<MembershipRequestActionResult>>} Returns an array of requester IDs whose membership requests were rejected and an error for each requester, if any occurred during the operation. If there are no requests, an empty array will be returned
+         * Отклоняет запросы на членство, если они есть
+         * @param {MembershipRequestActionOptions} options Опции для выполнения действия по запросу
+         * @returns {Promise<Array<MembershipRequestActionResult>>} Возвращает массив результатов действий по запросам; пустой массив, если запросов нет
          */
         rejectGroupMembershipRequests: (options: MembershipRequestActionOptions) => Promise<Array<MembershipRequestActionResult>>;
-        /** Gets the invite code for a specific group */
+        /** Получает код приглашения для конкретной группы */
         getInviteCode: () => Promise<string>;
         /** Invalidates the current group invite code and generates a new one */
         revokeInvite: () => Promise<void>;
         /** Makes the bot leave the group */
         leave: () => Promise<void>;
-        /** Sets the group's picture.*/
+        /** Устанавливает изображение группы */
         setPicture: (media: MessageMedia) => Promise<boolean>;
-        /** Deletes the group's picture */
+        /** Удаляет изображение группы */
         deletePicture: () => Promise<boolean>;
     }
 
     /**
-     * Represents the metadata associated with a given product
+     * Представляет метаданные, связанные с данным продуктом
      *
      */
     export interface ProductMetadata {
@@ -2046,12 +2044,12 @@ declare namespace WAWebJS {
         name: string,
         /** Product Description */
         description: string,
-        /** Retailer ID */
+        /** ID продавца */
         retailer_id?: string
     }
 
     /**
-     * Represents a Product on Whatsapp
+     * Представляет продукт в WhatsApp
      * @example
      * {
      * "id": "123456789",
@@ -2064,24 +2062,24 @@ declare namespace WAWebJS {
      * }
      */
     export interface Product {
-        /** Product Id */
+        /** ID продукта */
         id: string,
         /** Price */
         price?: string,
-        /** Product Thumbnail*/
+        /** Эскиз продукта (thumbnail) */
         thumbnailUrl: string,
-        /** Currency */
+        /** Валюта */
         currency: string,
-        /** Product Name */
+        /** Название продукта */
         name: string,
-        /** Product Quantity*/
+        /** Количество товара */
         quantity: number,
-        /** Gets the Product metadata */
+        /** Получает метаданные продукта */
         getData: () => Promise<ProductMetadata>
     }
 
     /**
-     * Represents a Order on WhatsApp
+    * Представляет заказ в WhatsApp
      *
      * @example
      * {
@@ -2104,20 +2102,20 @@ declare namespace WAWebJS {
      * }
      */
     export interface Order {
-        /** List of products*/
+        /** Список продуктов */
         products: Array<Product>,
-        /** Order Subtotal */
+        /** Субтотал заказа */
         subtotal: string,
-        /** Order Total */
+        /** Итоговая сумма заказа */
         total: string,
-        /** Order Currency */
+        /** Валюта заказа */
         currency: string,
-        /** Order Created At*/
+        /** Время создания заказа (Unix timestamp) */
         createdAt: number;
     }
 
     /**
-     * Represents a Payment on WhatsApp
+     * Представляет платёж в WhatsApp
      *
      * @example
      * {
@@ -2145,26 +2143,26 @@ declare namespace WAWebJS {
      * }
      */
     export interface Payment {
-        /** Payment Id*/
+        /** ID платежа */
         id: object,
-        /** Payment currency */
+        /** Валюта платежа */
         paymentCurrency: string,
-        /** Payment ammount  */
+        /** Сумма платежа (paymentAmount1000) */
         paymentAmount1000 : number,
-        /** Payment receiver */
+        /** Получатель платежа */
         paymentMessageReceiverJid : object,
-        /** Payment transaction timestamp */
+        /** Временная метка транзакции платежа */
         paymentTransactionTimestamp : number,
-        /** Payment paymentStatus */
+        /** Статус платежа */
         paymentStatus : number,
-        /** Integer that represents the payment Text */
+        /** Целое число, представляющее текст платежа */
         paymentTxnStatus  : number,
-        /** The note sent with the payment */
+        /** Заметка, отправленная вместе с платежом */
         paymentNote  : string;
     }
     
     /**
-     * Represents a Call on WhatsApp
+     * Представляет звонок в WhatsApp
      *
      * @example
      * Call {
@@ -2180,30 +2178,30 @@ declare namespace WAWebJS {
      * }
      */
     export interface Call {
-        /** Call Id */
+        /** ID звонка */
         id: string,
-        /** from */
+        /** От кого */
         from?: string,
-        /** Unix timestamp for when the call was created*/
+        /** Unix-время создания вызова */
         timestamp: number,
-        /** Is video */
+        /** Является ли видеозвонком */
         isVideo: boolean,
-        /** Is Group */
+        /** Является ли звонок групповым */
         isGroup: boolean,
-        /** Indicates if the call was sent by the current user */
+        /** Указывает, отправлен ли звонок текущим пользователем */
         fromMe: boolean,
-        /** indicates if the call can be handled in waweb */
+        /** Указывает, может ли звонок быть обработан в waweb */
         canHandleLocally: boolean,
-        /** indicates if the call should be handled in waweb */
+        /** Указывает, должен ли звонок быть обработан в waweb */
         webClientShouldHandle: boolean,
-        /** Object with participants */
+        /** Объект с участниками */
         participants: object
 
-        /** Reject the call */
+        /** Отклонить звонок */
         reject: () => Promise<void>
     }
 
-    /** Message type List */
+    /** Тип сообщения: List (список) */
     export class List {
         body: string
         buttonText: string
@@ -2214,7 +2212,7 @@ declare namespace WAWebJS {
         constructor(body: string, buttonText: string, sections: Array<any>, title?: string | null, footer?: string | null)
     }
     
-    /** Message type Buttons */
+    /** Тип сообщения: Buttons (кнопки) */
     export class Buttons {
         body: string | MessageMedia
         buttons: Array<{ buttonId: string; buttonText: {displayText: string}; type: number }>
@@ -2224,7 +2222,7 @@ declare namespace WAWebJS {
         constructor(body: string, buttons: Array<{ id?: string; body: string }>, title?: string | null, footer?: string | null)
     }
 
-    /** Message type Reaction */
+    /** Тип сообщения: Reaction (реакция) */
     export class Reaction {
         id: MessageId
         orphan: number

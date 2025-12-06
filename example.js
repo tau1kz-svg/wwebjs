@@ -1,17 +1,21 @@
 const { Client, Location, Poll, List, Buttons, LocalAuth } = require('./index');
+const audioProcessor = require('./audioProcessor');
+
+// Инициализируем папку для аудио
+audioProcessor.initAudioFolder();
 
 const client = new Client({
     authStrategy: new LocalAuth(),
     // proxyAuthentication: { username: 'username', password: 'password' },
     /**
-     * This option changes the browser name from defined in user agent to custom.
+     * Эта опция изменяет имя браузера на пользовательское.
      */
-    // deviceName: 'Your custom name',
+    // deviceName: 'Ваше пользовательское имя',
     /**
-     * This option changes browser type from defined in user agent to yours. It affects the browser icon
-     * that is displayed in 'linked devices' section.
-     * Valid value are: 'Chrome' | 'Firefox' | 'IE' | 'Opera' | 'Safari' | 'Edge'.
-     * If another value is provided, the browser icon in 'linked devices' section will be gray.
+     * Эта опция изменяет тип браузера. Влияет на иконку браузера
+     * в разделе 'связанные устройства'.
+     * Допустимые значения: 'Chrome' | 'Firefox' | 'IE' | 'Opera' | 'Safari' | 'Edge'.
+     * Если передано другое значение, иконка браузера будет серой.
      */
     // browserName: 'Firefox',
     puppeteer: { 
@@ -19,13 +23,13 @@ const client = new Client({
         headless: false,
     },
     // pairWithPhoneNumber: {
-    //     phoneNumber: '96170100100' // Pair with phone number (format: <COUNTRY_CODE><PHONE_NUMBER>)
+    //     phoneNumber: '96170100100' // Сопряжение по номеру телефона (формат: <КОД_СТРАНЫ><НОМЕР>)
     //     showNotification: true,
-    //     intervalMs: 180000 // Time to renew pairing code in milliseconds, defaults to 3 minutes
+    //     intervalMs: 180000 // Время обновления кода сопряжения в миллисекундах, по умолчанию 3 минуты
     // }
 });
 
-// client initialize does not finish at ready now.
+// Инициализация клиента не завершается до события ready.
 client.initialize();
 
 client.on('loading_screen', (percent, message) => {
@@ -33,7 +37,7 @@ client.on('loading_screen', (percent, message) => {
 });
 
 client.on('qr', async (qr) => {
-    // NOTE: This event will not be fired if a session is specified.
+    // ПРИМЕЧАНИЕ: Это событие не срабатывает, если указана сессия.
     console.log('QR RECEIVED', qr);
 });
 
@@ -46,7 +50,7 @@ client.on('authenticated', () => {
 });
 
 client.on('auth_failure', msg => {
-    // Fired if session restore was unsuccessful
+    // Срабатывает, если восстановление сессии было неудачным
     console.error('AUTHENTICATION FAILURE', msg);
 });
 
@@ -68,15 +72,15 @@ client.on('message', async msg => {
     console.log('MESSAGE RECEIVED', msg);
 
     if (msg.body === '!ping reply') {
-        // Send a new message as a reply to the current one
+        // Отправить новое сообщение как ответ на текущее
         msg.reply('pong');
 
     } else if (msg.body === '!ping') {
-        // Send a new message to the same chat
+        // Отправить новое сообщение в тот же чат
         client.sendMessage(msg.from, 'pong');
 
     } else if (msg.body.startsWith('!sendto ')) {
-        // Direct send a new message to specific id
+        // Отправить сообщение напрямую на конкретный ID
         let number = msg.body.split(' ')[1];
         let messageIndex = msg.body.indexOf(number) + number.length;
         let message = msg.body.slice(messageIndex, msg.body.length);
@@ -86,7 +90,7 @@ client.on('message', async msg => {
         client.sendMessage(number, message);
 
     } else if (msg.body.startsWith('!subject ')) {
-        // Change the group subject
+        // Изменить название группы
         let chat = await msg.getChat();
         if (chat.isGroup) {
             let newSubject = msg.body.slice(9);
@@ -95,13 +99,13 @@ client.on('message', async msg => {
             msg.reply('This command can only be used in a group!');
         }
     } else if (msg.body.startsWith('!echo ')) {
-        // Replies with the same message
+        // Ответить тем же сообщением
         msg.reply(msg.body.slice(6));
     } else if (msg.body.startsWith('!preview ')) {
         const text = msg.body.slice(9);
         msg.reply(text, null, { linkPreview: true });
     } else if (msg.body.startsWith('!desc ')) {
-        // Change the group description
+        // Изменить описание группы
         let chat = await msg.getChat();
         if (chat.isGroup) {
             let newDescription = msg.body.slice(6);
@@ -110,7 +114,7 @@ client.on('message', async msg => {
             msg.reply('This command can only be used in a group!');
         }
     } else if (msg.body === '!leave') {
-        // Leave the group
+        // Покинуть группу
         let chat = await msg.getChat();
         if (chat.isGroup) {
             chat.leave();
@@ -129,27 +133,27 @@ client.on('message', async msg => {
         const group = await msg.getChat();
         const result = await group.addParticipants(['number1@c.us', 'number2@c.us', 'number3@c.us']);
         /**
-         * The example of the {@link result} output:
+         * Пример результата выполнения:
          *
          * {
          *   'number1@c.us': {
          *     code: 200,
-         *     message: 'The participant was added successfully',
+         *     message: 'Участник успешно добавлен',
          *     isInviteV4Sent: false
          *   },
          *   'number2@c.us': {
          *     code: 403,
-         *     message: 'The participant can be added by sending private invitation only',
+         *     message: 'Участник может быть добавлен только приватным приглашением',
          *     isInviteV4Sent: true
          *   },
          *   'number3@c.us': {
          *     code: 404,
-         *     message: 'The phone number is not registered on WhatsApp',
+         *     message: 'Номер телефона не зарегистрирован в WhatsApp',
          *     isInviteV4Sent: false
          *   }
          * }
          *
-         * For more usage examples:
+         * Дополнительные примеры:
          * @see https://github.com/pedroslopez/whatsapp-web.js/pull/2344#usage-example1
          */
         console.log(result);
@@ -157,9 +161,9 @@ client.on('message', async msg => {
         const partitipantsToAdd = ['number1@c.us', 'number2@c.us', 'number3@c.us'];
         const result = await client.createGroup('Group Title', partitipantsToAdd);
         /**
-         * The example of the {@link result} output:
+         * Пример результата выполнения:
          * {
-         *   title: 'Group Title',
+         *   title: 'Название Группы',
          *   gid: {
          *     server: 'g.us',
          *     user: '1111111111',
@@ -168,32 +172,32 @@ client.on('message', async msg => {
          *   participants: {
          *     'botNumber@c.us': {
          *       statusCode: 200,
-         *       message: 'The participant was added successfully',
+         *       message: 'Участник успешно добавлен',
          *       isGroupCreator: true,
          *       isInviteV4Sent: false
          *     },
          *     'number1@c.us': {
          *       statusCode: 200,
-         *       message: 'The participant was added successfully',
+         *       message: 'Участник успешно добавлен',
          *       isGroupCreator: false,
          *       isInviteV4Sent: false
          *     },
          *     'number2@c.us': {
          *       statusCode: 403,
-         *       message: 'The participant can be added by sending private invitation only',
+         *       message: 'Участник может быть добавлен только приватным приглашением',
          *       isGroupCreator: false,
          *       isInviteV4Sent: true
          *     },
          *     'number3@c.us': {
          *       statusCode: 404,
-         *       message: 'The phone number is not registered on WhatsApp',
+         *       message: 'Номер телефона не зарегистрирован в WhatsApp',
          *       isGroupCreator: false,
          *       isInviteV4Sent: false
          *     }
          *   }
          * }
          *
-         * For more usage examples:
+         * Дополнительные примеры:
          * @see https://github.com/pedroslopez/whatsapp-web.js/pull/2344#usage-example2
          */
         console.log(result);
@@ -230,6 +234,28 @@ client.on('message', async msg => {
             Filename: ${attachmentData.filename}
             Data (length): ${attachmentData.data.length}
         `);
+    } else if ((msg.type === 'ptt' || msg.type === 'audio') && msg.hasMedia) {
+        // Обработка входящего аудио/голосового сообщения (ptt = push-to-talk)
+        try {
+            const chat = await msg.getChat();
+            // Показываем статус "набирает сообщение" вместо текстового сообщения
+            chat.sendStateTyping();
+            
+            const attachmentData = await msg.downloadMedia();
+            const result = await audioProcessor.processAudio(attachmentData, msg.from);
+            
+            // Очищаем статус перед отправкой результата
+            chat.clearState();
+            
+            if (result.success) {
+                msg.reply(result.message);
+            } else {
+                msg.reply(result.message);
+            }
+        } catch (error) {
+            console.error(`✗ Ошибка при обработке аудио: ${error.message}`);
+            msg.reply(`⚠️ Ошибка при обработке аудио: ${error.message}`);
+        }
     } else if (msg.body === '!quoteinfo' && msg.hasQuotedMsg) {
         const quotedMsg = await msg.getQuotedMessage();
 
@@ -257,13 +283,13 @@ client.on('message', async msg => {
             await client.sendMessage(msg.from, media, { isViewOnce: true });
         }
     } else if (msg.body === '!location') {
-        // only latitude and longitude
+        // только широта и долгота
         await msg.reply(new Location(37.422, -122.084));
-        // location with name only
+        // местоположение только с названием
         await msg.reply(new Location(37.422, -122.084, { name: 'Googleplex' }));
-        // location with address only
+        // местоположение только с адресом
         await msg.reply(new Location(37.422, -122.084, { address: '1600 Amphitheatre Pkwy, Mountain View, CA 94043, USA' }));
-        // location with name, address and url
+        // местоположение с названием, адресом и ссылкой
         await msg.reply(new Location(37.422, -122.084, { name: 'Googleplex', address: '1600 Amphitheatre Pkwy, Mountain View, CA 94043, USA', url: 'https://google.com' }));
     } else if (msg.location) {
         msg.reply(msg.location);
@@ -275,13 +301,13 @@ client.on('message', async msg => {
         const chat = await msg.getChat();
         const userNumber = 'XXXXXXXXXX';
         /**
-         * To mention one user you can pass user's ID to 'mentions' property as is,
-         * without wrapping it in Array, and a user's phone number to the message body:
+         * Для упоминания одного пользователя передавайте ID пользователя в свойство 'mentions',
+         * не оборачивая в Array, и номер телефона в текст сообщения:
          */
         await chat.sendMessage(`Hi @${userNumber}`, {
             mentions: userNumber + '@c.us'
         });
-        // To mention a list of users:
+        // Для упоминания списка пользователей:
         await chat.sendMessage(`Hi @${userNumber}, @${userNumber}`, {
             mentions: [userNumber + '@c.us', userNumber + '@c.us']
         });
@@ -289,19 +315,19 @@ client.on('message', async msg => {
         const chat = await msg.getChat();
         const groupId = 'YYYYYYYYYY@g.us';
         /**
-         * Sends clickable group mentions, the same as user mentions.
-         * When the mentions are clicked, it opens a chat with the mentioned group.
-         * The 'groupMentions.subject' can be custom
+         * Отправляет кликабельные упоминания групп, как и упоминания пользователей.
+         * При клике на упоминание открывается чат упомянутой группы.
+         * 'groupMentions.subject' может быть произвольным
          * 
-         * @note The user that does not participate in the mentioned group,
-         * will not be able to click on that mentioned group, the same if the group does not exist
+         * @note Пользователи, не участвующие в упомянутой группе,
+         * не смогут кликнуть на упоминание группы, то же если группа не существует
          *
-         * To mention one group:
+         * Для упоминания одной группы:
          */
         await chat.sendMessage(`Check the last message here: @${groupId}`, {
             groupMentions: { subject: 'GroupSubject', id: groupId }
         });
-        // To mention a list of groups:
+        // Для упоминания списка групп:
         await chat.sendMessage(`Check the last message in these groups: @${groupId}, @${groupId}`, {
             groupMentions: [
                 { subject: 'FirstGroup', id: groupId },
@@ -309,12 +335,12 @@ client.on('message', async msg => {
             ]
         });
     } else if (msg.body === '!getGroupMentions') {
-        // To get group mentions from a message:
+        // Получить упоминания групп из сообщения:
         const groupId = 'ZZZZZZZZZZ@g.us';
         const msg = await client.sendMessage('chatId', `Check the last message here: @${groupId}`, {
             groupMentions: { subject: 'GroupSubject', id: groupId }
         });
-        /** {@link groupMentions} is an array of `GroupChat` */
+        /** {@link groupMentions} это массив объектов `GroupChat` */
         const groupMentions = await msg.getGroupMentions();
         console.log(groupMentions);
     } else if (msg.body === '!delete') {
@@ -334,21 +360,21 @@ client.on('message', async msg => {
         await chat.archive();
     } else if (msg.body === '!mute') {
         const chat = await msg.getChat();
-        // mute the chat for 20 seconds
+        // отключить звук чата на 20 секунд
         const unmuteDate = new Date();
         unmuteDate.setSeconds(unmuteDate.getSeconds() + 20);
         await chat.mute(unmuteDate);
     } else if (msg.body === '!typing') {
         const chat = await msg.getChat();
-        // simulates typing in the chat
+        // эмулирует ввод текста в чате
         chat.sendStateTyping();
     } else if (msg.body === '!recording') {
         const chat = await msg.getChat();
-        // simulates recording audio in the chat
+        // эмулирует запись голоса в чате
         chat.sendStateRecording();
     } else if (msg.body === '!clearstate') {
         const chat = await msg.getChat();
-        // stops typing or recording in the chat
+        // остановить ввод или запись в чате
         chat.clearState();
     } else if (msg.body === '!jumpto') {
         if (msg.hasQuotedMsg) {
@@ -367,13 +393,13 @@ client.on('message', async msg => {
     } else if (msg.body === '!reaction') {
         await msg.react('👍');
     } else if (msg.body === '!sendpoll') {
-        /** By default the poll is created as a single choice poll: */
+        /** По умолчанию опрос создается как голосование с одним выбором: */
         await msg.reply(new Poll('Winter or Summer?', ['Winter', 'Summer']));
-        /** If you want to provide a multiple choice poll, add allowMultipleAnswers as true: */
+        /** Если вы хотите создать опрос с множественным выбором, установите allowMultipleAnswers в true: */
         await msg.reply(new Poll('Cats or Dogs?', ['Cats', 'Dogs'], { allowMultipleAnswers: true }));
         /**
-         * You can provide a custom message secret, it can be used as a poll ID:
-         * @note It has to be a unique vector with a length of 32
+         * Вы можете предоставить пользовательский секрет сообщения, который может использоваться как ID опроса:
+         * @note Это должен быть уникальный вектор длиной 32
          */
         await msg.reply(
             new Poll('Cats or Dogs?', ['Cats', 'Dogs'], {
@@ -414,23 +440,23 @@ client.on('message', async msg => {
         await chat.changeLabels([]);
     } else if (msg.body === '!approverequest') {
         /**
-         * Presented an example for membership request approvals, the same examples are for the request rejections.
-         * To approve the membership request from a specific user:
+         * Представлены примеры одобрения запросов о членстве, аналогичные примеры для отклонения запросов.
+         * Для одобрения запроса о членстве от конкретного пользователя:
          */
         await client.approveGroupMembershipRequests(msg.from, { requesterIds: 'number@c.us' });
-        /** The same for execution on group object (no need to provide the group ID): */
+        /** То же самое для выполнения на объекте группы (не нужно предоставлять ID группы): */
         const group = await msg.getChat();
         await group.approveGroupMembershipRequests({ requesterIds: 'number@c.us' });
-        /** To approve several membership requests: */
+        /** Для одобрения нескольких запросов о членстве: */
         const approval = await client.approveGroupMembershipRequests(msg.from, {
             requesterIds: ['number1@c.us', 'number2@c.us']
         });
         /**
-         * The example of the {@link approval} output:
+         * Пример результата выполнения:
          * [
          *   {
          *     requesterId: 'number1@c.us',
-         *     message: 'Rejected successfully'
+         *     message: 'Успешно одобрено'
          *   },
          *   {
          *     requesterId: 'number2@c.us',
@@ -441,53 +467,53 @@ client.on('message', async msg => {
          *
          */
         console.log(approval);
-        /** To approve all the existing membership requests (simply don't provide any user IDs): */
+        /** Для одобрения всех существующих запросов о членстве (просто не предоставляйте ID пользователей): */
         await client.approveGroupMembershipRequests(msg.from);
-        /** To change the sleep value to 300 ms: */
+        /** Для изменения значения sleep на 300 мс: */
         await client.approveGroupMembershipRequests(msg.from, {
             requesterIds: ['number1@c.us', 'number2@c.us'],
             sleep: 300
         });
-        /** To change the sleep value to random value between 100 and 300 ms: */
+        /** Для изменения значения sleep на случайное значение между 100 и 300 мс: */
         await client.approveGroupMembershipRequests(msg.from, {
             requesterIds: ['number1@c.us', 'number2@c.us'],
             sleep: [100, 300]
         });
-        /** To explicitly disable the sleep: */
+        /** Для явного отключения sleep: */
         await client.approveGroupMembershipRequests(msg.from, {
             requesterIds: ['number1@c.us', 'number2@c.us'],
             sleep: null
         });
     } else if (msg.body === '!pinmsg') {
         /**
-         * Pins a message in a chat, a method takes a number in seconds for the message to be pinned.
-         * WhatsApp default values for duration to pass to the method are:
-         * 1. 86400 for 24 hours
-         * 2. 604800 for 7 days
-         * 3. 2592000 for 30 days
-         * You can pass your own value:
+         * Закрепляет сообщение в чате, метод принимает число в секундах для закрепления.
+         * Значения по умолчанию в WhatsApp для продолжительности:
+         * 1. 86400 для 24 часов
+         * 2. 604800 для 7 дней
+         * 3. 2592000 для 30 дней
+         * Вы можете передать свое значение:
          */
-        const result = await msg.pin(60); // Will pin a message for 1 minute
-        console.log(result); // True if the operation completed successfully, false otherwise
+        const result = await msg.pin(60); // Закрепит сообщение на 1 минуту
+        console.log(result); // True если операция завершена успешно, false в противном случае
     } else if (msg.body === '!howManyConnections') {
         /**
-         * Get user device count by ID
-         * Each WaWeb Connection counts as one device, and the phone (if exists) counts as one
-         * So for a non-enterprise user with one WaWeb connection it should return "2"
+         * Получить количество устройств пользователя по ID
+         * Каждое подключение WaWeb считается одним устройством, и телефон (если он есть) считается одним
+         * Таким образом, для обычного пользователя с одним подключением WaWeb должно вернуться "2"
          */
         let deviceCount = await client.getContactDeviceCount(msg.from);
         await msg.reply(`You have *${deviceCount}* devices connected`);
     } else if (msg.body === '!syncHistory') {
         const isSynced = await client.syncHistory(msg.from);
-        // Or through the Chat object:
+        // Или через объект Chat:
         // const chat = await client.getChatById(msg.from);
         // const isSynced = await chat.syncHistory();
         
-        await msg.reply(isSynced ? 'Historical chat is syncing..' : 'There is no historical chat to sync.');
+        await msg.reply(isSynced ? 'Историческая переписка синхронизируется..' : 'Нет исторической переписки для синхронизации.');
     } else if (msg.body === '!statuses') {
         const statuses = await client.getBroadcasts();
         console.log(statuses);
-        const chat = await statuses[0]?.getChat(); // Get user chat of a first status
+        const chat = await statuses[0]?.getChat(); // Получить чат пользователя первого статуса
         console.log(chat);
     } else if (msg.body === '!sendMediaHD' && msg.hasQuotedMsg) {
         const quotedMsg = await msg.getQuotedMessage();
@@ -520,53 +546,53 @@ client.on('message', async msg => {
         await client.sendMessage(userId, vCard);
         await client.sendMessage(userId, vCardExtended);
     } else if (msg.body === '!changeSync') {
-        // NOTE: this action will take effect after you restart the client.
+        // ПРИМЕЧАНИЕ: это действие вступит в силу после перезагрузки клиента.
         const backgroundSync = await client.setBackgroundSync(true);
         console.log(backgroundSync);
     }
 });
 
 client.on('message_create', async (msg) => {
-    // Fired on all message creations, including your own
+    // Срабатывает при создании всех сообщений, включая ваши собственные
     if (msg.fromMe) {
-        // do stuff here
+        // делать что-то здесь
     }
 
-    // Unpins a message
+    // Открепляет сообщение
     if (msg.fromMe && msg.body.startsWith('!unpin')) {
         const pinnedMsg = await msg.getQuotedMessage();
         if (pinnedMsg) {
-            // Will unpin a message
+            // Открепит сообщение
             const result = await pinnedMsg.unpin();
-            console.log(result); // True if the operation completed successfully, false otherwise
+            console.log(result); // True если операция завершена успешно, false в противном случае
         }
     }
 });
 
 client.on('message_ciphertext', (msg) => {
-    // Receiving new incoming messages that have been encrypted
+    // Получение новых входящих зашифрованных сообщений
     // msg.type === 'ciphertext'
-    msg.body = 'Waiting for this message. Check your phone.';
+    msg.body = 'Ожидание этого сообщения. Проверьте ваш телефон.';
     
-    // do stuff here
+    // делать что-то здесь
 });
 
 client.on('message_revoke_everyone', async (after, before) => {
-    // Fired whenever a message is deleted by anyone (including you)
-    console.log(after); // message after it was deleted.
+    // Срабатывает, когда сообщение удаляется кем-либо (включая вас)
+    console.log(after); // сообщение после удаления
     if (before) {
-        console.log(before); // message before it was deleted.
+        console.log(before); // сообщение до удаления
     }
 });
 
 client.on('message_revoke_me', async (msg) => {
-    // Fired whenever a message is only deleted in your own view.
-    console.log(msg.body); // message before it was deleted.
+    // Срабатывает, когда сообщение удаляется только в вашем виде.
+    console.log(msg.body); // сообщение до удаления
 });
 
 client.on('message_ack', (msg, ack) => {
     /*
-        == ACK VALUES ==
+        == ЗНАЧЕНИЯ ПОДТВЕРЖДЕНИЯ ==
         ACK_ERROR: -1
         ACK_PENDING: 0
         ACK_SERVER: 1
@@ -576,24 +602,24 @@ client.on('message_ack', (msg, ack) => {
     */
 
     if (ack == 3) {
-        // The message was read
+        // Сообщение было прочитано
     }
 });
 
 client.on('group_join', (notification) => {
-    // User has joined or been added to the group.
+    // Пользователь присоединился или был добавлен в группу.
     console.log('join', notification);
     notification.reply('User joined.');
 });
 
 client.on('group_leave', (notification) => {
-    // User has left or been kicked from the group.
+    // Пользователь покинул или был исключен из группы.
     console.log('leave', notification);
     notification.reply('User left.');
 });
 
 client.on('group_update', (notification) => {
-    // Group picture, subject or description has been updated.
+    // Фото группы, название или описание обновлены.
     console.log('update', notification);
 });
 
@@ -601,7 +627,7 @@ client.on('change_state', state => {
     console.log('CHANGE STATE', state);
 });
 
-// Change to false if you don't want to reject incoming calls
+// Измените на false, если вы не хотите отклонять входящие вызовы
 let rejectCalls = true;
 
 client.on('call', async (call) => {
@@ -615,7 +641,7 @@ client.on('disconnected', (reason) => {
 });
 
 client.on('contact_changed', async (message, oldId, newId, isContact) => {
-    /** The time the event occurred. */
+    /** Время, когда произошло событие. */
     const eventTime = (new Date(message.timestamp * 1000)).toLocaleString();
 
     console.log(
@@ -626,46 +652,46 @@ client.on('contact_changed', async (message, oldId, newId, isContact) => {
         `Their new phone number is ${newId.slice(0, -5)}.\n`);
 
     /**
-     * Information about the @param {message}:
+     * Информация о параметре {message}:
      * 
-     * 1. If a notification was emitted due to a group participant changing their phone number:
-     * @param {message.author} is a participant's id before the change.
-     * @param {message.recipients[0]} is a participant's id after the change (a new one).
+     * 1. Если уведомление было отправлено из-за того, что участник группы изменил номер телефона:
+     * @param {message.author} это ID участника до изменения.
+     * @param {message.recipients[0]} это ID участника после изменения (новый).
      * 
-     * 1.1 If the contact who changed their number WAS in the current user's contact list at the time of the change:
-     * @param {message.to} is a group chat id the event was emitted in.
-     * @param {message.from} is a current user's id that got an notification message in the group.
-     * Also the @param {message.fromMe} is TRUE.
+     * 1.1 Если контакт, который изменил номер, БЫЛ в списке контактов текущего пользователя на момент изменения:
+     * @param {message.to} это ID чата группы, где было отправлено событие.
+     * @param {message.from} это ID текущего пользователя, который получил уведомление в группе.
+     * Также @param {message.fromMe} равен TRUE.
      * 
-     * 1.2 Otherwise:
-     * @param {message.from} is a group chat id the event was emitted in.
-     * @param {message.to} is @type {undefined}.
-     * Also @param {message.fromMe} is FALSE.
+     * 1.2 Иначе:
+     * @param {message.from} это ID чата группы, где было отправлено событие.
+     * @param {message.to} это @type {undefined}.
+     * Также @param {message.fromMe} равен FALSE.
      * 
-     * 2. If a notification was emitted due to a contact changing their phone number:
-     * @param {message.templateParams} is an array of two user's ids:
-     * the old (before the change) and a new one, stored in alphabetical order.
-     * @param {message.from} is a current user's id that has a chat with a user,
-     * whos phone number was changed.
-     * @param {message.to} is a user's id (after the change), the current user has a chat with.
+     * 2. Если уведомление было отправлено из-за того, что контакт изменил номер телефона:
+     * @param {message.templateParams} это массив двух ID пользователей:
+     * старый (до изменения) и новый, отсортированные в алфавитном порядке.
+     * @param {message.from} это ID текущего пользователя, который имеет чат с пользователем,
+     * чей номер телефона был изменен.
+     * @param {message.to} это ID пользователя (после изменения), с которым текущий пользователь имеет чат.
      */
 });
 
 client.on('group_admin_changed', (notification) => {
     if (notification.type === 'promote') {
         /** 
-          * Emitted when a current user is promoted to an admin.
-          * {@link notification.author} is a user who performs the action of promoting/demoting the current user.
+          * Срабатывает, когда текущий пользователь повышается до администратора.
+          * {@link notification.author} это пользователь, который выполняет действие по повышению/понижению текущего пользователя.
           */
         console.log(`You were promoted by ${notification.author}`);
     } else if (notification.type === 'demote')
-        /** Emitted when a current user is demoted to a regular user. */
+        /** Срабатывает, когда текущий пользователь понижается до обычного пользователя. */
         console.log(`You were demoted by ${notification.author}`);
 });
 
 client.on('group_membership_request', async (notification) => {
     /**
-     * The example of the {@link notification} output:
+     * Пример результата уведомления:
      * {
      *     id: {
      *         fromMe: false,
@@ -684,7 +710,7 @@ client.on('group_membership_request', async (notification) => {
      *
      */
     console.log(notification);
-    /** You can approve or reject the newly appeared membership request: */
+    /** Вы можете одобрить или отклонить вновь появившийся запрос о членстве: */
     await client.approveGroupMembershipRequestss(notification.chatId, notification.author);
     await client.rejectGroupMembershipRequests(notification.chatId, notification.author);
 });
@@ -694,6 +720,6 @@ client.on('message_reaction', async (reaction) => {
 });
 
 client.on('vote_update', (vote) => {
-    /** The vote that was affected: */
+    /** Голос, который был затронут: */
     console.log(vote);
 });

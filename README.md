@@ -1,43 +1,28 @@
-<div align="center">
-    <br />
-    <p>
-        <a href="https://wwebjs.dev"><img src="https://github.com/wwebjs/assets/blob/main/Collection/GitHub/wwebjs.png?raw=true" title="whatsapp-web.js" alt="WWebJS Website" width="500" /></a>
-    </p>
-    <br />
-    <p>
-		<a href="https://www.npmjs.com/package/whatsapp-web.js"><img src="https://img.shields.io/npm/v/whatsapp-web.js.svg" alt="npm" /></a>
-        <a href="https://depfu.com/github/pedroslopez/whatsapp-web.js?project_id=9765"><img src="https://badges.depfu.com/badges/4a65a0de96ece65fdf39e294e0c8dcba/overview.svg" alt="Depfu" /></a>
-        <img src="https://img.shields.io/badge/WhatsApp_Web-2.3000.1017054665-brightgreen.svg" alt="WhatsApp_Web 2.2346.52" />
-        <a href="https://discord.gg/H7DqQs4"><img src="https://img.shields.io/discord/698610475432411196.svg?logo=discord" alt="Discord server" /></a>
-	</p>
-    <br />
-</div>
+## О проекте
+**Клиент API WhatsApp, работающий через веб-браузер WhatsApp.**
 
-## About
-**A WhatsApp API client that operates via the WhatsApp Web browser.**
-
-The library launches the WhatsApp Web browser app via Puppeteer, accessing its internal functions and creating a managed instance to reduce the risk of being blocked. This gives the API client nearly all WhatsApp Web features for dynamic use in a Node.js application.
+Библиотека запускает приложение веб-браузера WhatsApp через Puppeteer, получая доступ к его внутренним функциям и создавая управляемый экземпляр, чтобы снизить риск блокировки. Это дает клиенту API почти все функции WhatsApp Web для динамического использования в приложении Node.js.
 
 > [!IMPORTANT]
-> **It is not guaranteed you will not be blocked by using this method. WhatsApp does not allow bots or unofficial clients on their platform, so this shouldn't be considered totally safe.**
+> **Не гарантируется, что вы не будете заблокированы при использовании этого метода. WhatsApp не позволяет ботам или неофициальным клиентам на своей платформе, поэтому это не следует считать полностью безопасным.**
 
-## Links
+## Ссылки
 
 * [GitHub][gitHub]
-* [Guide][guide] ([source][guide-source])
-* [Documentation][documentation] ([source][documentation-source])
-* [Discord Server][discord]
+* [Руководство][guide] ([исходный код][guide-source])
+* [Документация][documentation] ([исходный код][documentation-source])
+* [Сервер Discord][discord]
 * [npm][npm]
 
-## Installation
+## Установка
 
-The module is available on [npm][npm] via `npm i whatsapp-web.js`!
+Модуль доступен на [npm][npm] через `npm i whatsapp-web.js`!
 
 > [!NOTE]
-> **Node ``v18`` or higher, is required.**  
-> See the [Guide][guide] for quick upgrade instructions.
+> **Требуется Node ``v18`` или выше.**  
+> Смотрите [Руководство][guide] для быстрых инструкций по обновлению.
 
-## Example usage
+## Пример использования
 
 ```js
 const { Client } = require('whatsapp-web.js');
@@ -45,7 +30,7 @@ const { Client } = require('whatsapp-web.js');
 const client = new Client();
 
 client.on('qr', (qr) => {
-    // Generate and scan this code with your phone
+    // Сгенерируйте и отсканируйте этот код со своего телефона
     console.log('QR RECEIVED', qr);
 });
 
@@ -62,78 +47,77 @@ client.on('message', msg => {
 client.initialize();
 ```
 
-Take a look at [example.js][examples] for another examples with additional use cases.  
-For further details on saving and restoring sessions, explore the provided [Authentication Strategies][auth-strategies].
+Посмотрите [example.js][examples] для дополнительных примеров с другими случаями использования.  
+Для получения более подробной информации о сохранении и восстановлении сеансов, изучите предоставленные [Стратегии аутентификации][auth-strategies].
 
 
-## Supported features
+## Поддерживаемые функции
 
-| Feature  | Status |
+| Функция  | Статус |
 | ------------- | ------------- |
-| Multi Device  | ✅  |
-| Send messages  | ✅  |
-| Receive messages  | ✅  |
-| Send media (images/audio/documents)  | ✅  |
-| Send media (video)  | ✅ [(requires Google Chrome)][google-chrome]  |
-| Send stickers | ✅ |
-| Receive media (images/audio/video/documents)  | ✅  |
-| Send contact cards | ✅ |
-| Send location | ✅ |
-| Send buttons | ❌  [(DEPRECATED)][deprecated-video] |
-| Send lists | ❌  [(DEPRECATED)][deprecated-video] |
-| Receive location | ✅ | 
-| Message replies | ✅ |
-| Join groups by invite  | ✅ |
-| Get invite for group  | ✅ |
-| Modify group info (subject, description)  | ✅  |
-| Modify group settings (send messages, edit info)  | ✅  |
-| Add group participants  | ✅  |
-| Kick group participants  | ✅  |
-| Promote/demote group participants | ✅ |
-| Mention users | ✅ |
-| Mention groups | ✅ |
-| Mute/unmute chats | ✅ |
-| Block/unblock contacts | ✅ |
-| Get contact info | ✅ |
-| Get profile pictures | ✅ |
-| Set user status message | ✅ |
-| React to messages | ✅ |
-| Create polls | ✅ |
-| Channels | ✅ |
-| Vote in polls | 🔜 |
-| Communities | 🔜 |
+| Мультиустройство  | ✅  |
+| Отправка сообщений  | ✅  |
+| Получение сообщений  | ✅  |
+| Отправка медиа (изображения/аудио/документы)  | ✅  |
+| Отправка медиа (видео)  | ✅ [(требуется Google Chrome)][google-chrome]  |
+| Отправка стикеров | ✅ |
+| Получение медиа (изображения/аудио/видео/документы)  | ✅  |
+| Отправка карточек контактов | ✅ |
+| Отправка местоположения | ✅ |
+| Отправка кнопок | ❌  [(УСТАРЕЛО)][deprecated-video] |
+| Отправка списков | ❌  [(УСТАРЕЛО)][deprecated-video] |
+| Получение местоположения | ✅ | 
+| Ответы на сообщения | ✅ |
+| Присоединение к группам по приглашению  | ✅ |
+| Получение приглашения для группы  | ✅ |
+| Изменение информации группы (название, описание)  | ✅  |
+| Изменение параметров группы (отправка сообщений, редактирование информации)  | ✅  |
+| Добавление участников группы  | ✅  |
+| Исключение участников группы  | ✅  |
+| Повышение/понижение участников группы | ✅ |
+| Упоминание пользователей | ✅ |
+| Упоминание групп | ✅ |
+| Отключение/включение звука чатов | ✅ |
+| Блокировка/разблокировка контактов | ✅ |
+| Получение информации о контакте | ✅ |
+| Получение фотографий профиля | ✅ |
+| Установка сообщения статуса пользователя | ✅ |
+| Реакции на сообщения | ✅ |
+| Создание опросов | ✅ |
+| Каналы | ✅ |
+| Голосование в опросах | 🔜 |
+| Сообщества | 🔜 |
 
-Something missing? Make an issue and let us know!
+Что-нибудь отсутствует? Создайте issue и дайте нам знать!
 
-## Contributing
+## Участие в разработке
 
-Feel free to open pull requests; we welcome contributions! However, for significant changes, it's best to open an issue beforehand. Make sure to review our [contribution guidelines][contributing] before creating a pull request. Before creating your own issue or pull request, always check to see if one already exists!
+Смело открывайте pull request-ы; мы приветствуем вклад! Однако для значительных изменений лучше всего сначала открыть issue. Обязательно ознакомьтесь с нашими [руководящими принципами участия][contributing] перед созданием pull request-а. Перед созданием собственного issue или pull request-а всегда проверяйте, существует ли он уже!
 
-## Supporting the project
+## Поддержка проекта
 
-You can support the maintainer of this project through the links below
+Вы можете поддержать разработчика этого проекта через ссылки ниже
 
-- [Support via GitHub Sponsors][gitHub-sponsors]
-- [Support via PayPal][support-payPal]
-- [Sign up for DigitalOcean][digitalocean] and get $200 in credit when you sign up (Referral)
+- [Поддержка через GitHub Sponsors][gitHub-sponsors]
+- [Поддержка через PayPal][support-payPal]
+- [Зарегистрируйтесь на DigitalOcean][digitalocean] и получите $200 в кредит при регистрации (Реферальная ссылка)
 
-## Disclaimer
+## Отказ от ответственности
 
-This project is not affiliated, associated, authorized, endorsed by, or in any way officially connected with WhatsApp or any of its subsidiaries or its affiliates. The official WhatsApp website can be found at [whatsapp.com][whatsapp]. "WhatsApp" as well as related names, marks, emblems and images are registered trademarks of their respective owners. Also it is not guaranteed you will not be blocked by using this method. WhatsApp does not allow bots or unofficial clients on their platform, so this shouldn't be considered totally safe.
+Этот проект не связан, не связан, не авторизован, не одобрен и никоим образом официально не связан с WhatsApp или любой из его дочерних компаний или филиалов. Официальный сайт WhatsApp можно найти на [whatsapp.com][whatsapp]. "WhatsApp" а также связанные с этим названия, логотипы, эмблемы и изображения являются зарегистрированными товарными знаками их соответствующих владельцев. Также не гарантируется, что вы не будете заблокированы при использовании этого метода. WhatsApp не позволяет ботам или неофициальным клиентам на своей платформе, поэтому это не следует считать полностью безопасным.
 
-## License
+## Лицензия
 
 Copyright 2019 Pedro S Lopez  
 
-Licensed under the Apache License, Version 2.0 (the "License");  
-you may not use this project except in compliance with the License.  
-You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.  
+Лицензировано в соответствии с Apache License, Version 2.0 ("Лицензия");  
+вы не можете использовать этот проект, кроме как в соответствии с Лицензией.  
+Вы можете получить копию Лицензии на http://www.apache.org/licenses/LICENSE-2.0.  
 
-Unless required by applicable law or agreed to in writing, software  
-distributed under the License is distributed on an "AS IS" BASIS,  
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  
-See the License for the specific language governing permissions and  
-limitations under the License.  
+Если иное не требуется применимым законом или согласовано в письменной форме, программное обеспечение  
+распространяется в соответствии с Лицензией на основе "КАК ЕСТЬ",  
+БЕЗ КАКИХ-ЛИБО ГАРАНТИЙ, ЯВНЫХ ИЛИ ПОДРАЗУМЕВАЕМЫХ.  
+Смотрите Лицензию для получения информации о конкретных правах и ограничениях в соответствии с Лицензией.  
 
 
 [guide]: https://guide.wwebjs.dev/guide
